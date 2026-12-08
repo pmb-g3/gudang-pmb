@@ -1,0 +1,6 @@
+.env
+.env.*
+!.env.contoh
+.clasprc*.json
+AKUN-AWAL.txt
+node_modules/

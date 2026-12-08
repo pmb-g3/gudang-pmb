@@ -1,0 +1,7 @@
+/* Gambar scaffolding & panggung di latar */
+{const L=(x1,y1,x2,y2,w=6,c='--steel')=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="var(${c})" stroke-width="${w}" stroke-linecap="round"/>`;let o='<circle cx="600" cy="80" r="46" fill="#ffc62e"/><path d="M0 430q150-120 330-60t390-70v130z" fill="var(--steel2)" opacity=".45"/>';
+for(let t=0;t<2;t++)o+=L(60,118+t*26,420,118+t*26,5);for(let k=0;k<12;k++)o+=L(60+k*30,k%2?118:144,90+k*30,k%2?144:118,3);[60,90,390,420].forEach(x=>o+=L(x,118,x,356,5));for(let y=144;y<340;y+=32)o+=L(60,y,90,y+32,3)+L(420,y,390,y+32,3);
+[140,240,340].forEach(x=>o+=`<path d="M${x-9} 166l-40 190h98l-40-190z" fill="#ffd95a" opacity=".22"/><path d="M${x-11} 146h22l5 22h-32z" fill="var(--steel)"/>`);
+for(let x=44;x<460;x+=58)o+=L(x,382,x,424,5);o+='<path d="M30 356h430v18H30z" fill="#c98a4b"/><path d="M30 374h430v8H30z" fill="#8f5c2c"/>';
+for(let b=0;b<2;b++)for(let y=190;y<420;y+=78){const x=490+b*105;o+=L(x,y,x+105,y+78,3,'--steel2')+L(x+105,y,x,y+78,3,'--steel2')}for(let b=0;b<3;b++)o+=L(490+b*105,168,490+b*105,424,7);for(let y=190;y<420;y+=78)o+=L(490,y,700,y,6)+`<path d="M486 ${y-8}h218v8H486z" fill="#d99a58"/>`;
+o+=`<g transform="translate(545 182)"><path d="M-10 0v-24h8V0zM2 0v-24h8V0z" fill="#083f31"/><rect x="-13" y="-48" width="26" height="28" rx="9" fill="#0a7d5b"/><circle cy="-57" r="9" fill="#a5683f"/><path d="M-12-59a12 12 0 0 1 24 0h4v3h-32v-3z" fill="#ffc62e"/></g><path d="M0 424h720v6H0z" fill="var(--steel)"/>`;document.querySelector('#scene').innerHTML=o}
