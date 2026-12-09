@@ -86,3 +86,5 @@ dialog{border:1px solid var(--edge);border-radius:26px;background:var(--sky2);co
 .merah{color:var(--red)}
 .saring .seg{display:flex;flex-wrap:wrap;border-radius:18px}
 .kp>.x{flex:1}
+.f textarea{width:100%;border-radius:14px;border:1px solid var(--line);background:var(--in);padding:10px 14px;font-size:15px;font-weight:500;resize:vertical}
+.box.biru{background:var(--bbg);color:var(--bink)}.surek .box{display:grid;gap:4px;align-content:start}.surek .line{padding:4px 0}
