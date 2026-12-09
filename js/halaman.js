@@ -4,21 +4,32 @@ const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d=
 const GBR = { Rigging: 'M4 12h28M4 24h28M4 12l7 12 7-12 7 12 7-12M4 12v12M32 12v12', Panggung: 'M3 14l15-7 15 7-15 7zM3 14v5l15 7 15-7v-5M7 21v9M18 26v7M29 21v9', 'Kaki panggung': 'M14 4h8M18 4v22M11 32h14M18 26l-7 6M18 26l7 6', Scaffolding: 'M7 33V5h22v28M7 12h22M7 5l22 28M29 5 7 33', Tangga: 'M9 33 15 3M27 33 21 3M14 10h8M13 18h10M11 26h14', Lampu: 'M18 33V15M11 33h14M11 4h14l3 11H8zM18 19h.01' };
 const pic = k => `<span class="pic"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="${GBR[k] || 'M4 12l14-7 14 7v13l-14 7-14-7zM4 12l14 7 14-7M18 19v13'}"/></svg></span>`;
 const GUD = ['PMB', 'Wakaf'];
-const MENU = [{ id: 'beranda', l: 'Beranda', ikon: 'home' }, { id: 'pinjam', l: 'Pinjam', ikon: 'plus' }, { id: 'barang', l: 'Barang', ikon: 'box' }, { id: 'audit', l: 'Audit', ikon: 'cek' }, { id: 'lain', l: 'Lainnya', ikon: 'lain' }];
+const MENU = [{ id: 'beranda', l: 'Beranda', ikon: 'home' }, { id: 'peminjam', l: 'Peminjam', ikon: 'orang' }, { id: 'barang', l: 'Barang', ikon: 'box' }, { id: 'audit', l: 'Audit', ikon: 'cek' }, { id: 'lain', l: 'Lainnya', ikon: 'lain' }];
 const judul = (t, p) => `<div class="hero mini"><h1>${t}</h1>${p ? `<p>${p}</p>` : ''}</div>`;
 const num = (a, k, n) => `<span class="num"><button type="button" data-klik="${a}" data-k="${k}" data-d="-1" aria-label="Kurangi">−</button><input data-num="${a}" data-k="${k}" data-d="0" inputmode="numeric" value="${n}" aria-label="Jumlah"><button type="button" data-klik="${a}" data-k="${k}" data-d="1" aria-label="Tambah">+</button></span>`;
 const seg = (aksi, list, kini) => `<div class="seg">${list.map(([v, l]) => `<button type="button" data-klik="${aksi}" data-v="${E(v)}" aria-pressed="${v === kini}">${E(l)}</button>`).join('')}</div>`;
 const baris = L => L.filter(x => x[1]).map(([a, b]) => `<div class="line"><small>${E(a)}</small><b>${E(b)}</b></div>`).join('');
 
 /* ---- kartu peminjaman (umum & staf) ---- */
-const chip = l => { if (l.status === 'Disetujui') return '<span class="chip y">Siap diambil</span>'; if (l.status === 'Tanggungan') return '<span class="chip r">Ada tanggungan</span>'; if (l.status !== 'Keluar') return `<span class="chip">${E(l.status)}</span>`; const b = beda(l.kembali); return b < 0 ? `<span class="chip r">Terlambat ${-b} hari</span>` : b === 0 ? '<span class="chip y">Kembali hari ini</span>' : `<span class="chip">${b} hari lagi</span>`; };
+const chip = l => { if (l.status === 'Rencana') return l.lewat ? '<span class="chip r">Belum diambil</span>' : '<span class="chip b">Rencana</span>'; if (l.status === 'Selesai' || l.status === 'Batal') return `<span class="chip">${E(l.status)}</span>`; if (l.status === 'Disetujui') return '<span class="chip y">Siap diambil</span>'; if (l.status === 'Tanggungan') return '<span class="chip r">Ada tanggungan</span>'; if (l.status !== 'Keluar') return `<span class="chip">${E(l.status)}</span>`; const b = beda(l.kembali); return b < 0 ? `<span class="chip r">Terlambat ${-b} hari</span>` : b === 0 ? '<span class="chip y">Kembali hari ini</span>' : `<span class="chip">${b} hari lagi</span>`; };
 const diluar = x => x.jumlah - x.baik - x.rusak - x.hilang;
-const isiKartu = l => `<div class="things">${l.isi.map(x => { const n = l.status === 'Keluar' ? diluar(x) : l.status === 'Tanggungan' ? x.rusak + x.hilang - x.beres_rusak - x.beres_hilang : x.jumlah; return n ? `<span>${E(x.barang)} <b>${n}</b></span>` : ''; }).join('')}</div>`;
+const isiKartu = l => `<div class="things">${(l.isi || []).map(x => { const n = l.status === 'Keluar' ? diluar(x) : l.status === 'Tanggungan' ? x.rusak + x.hilang - x.beres_rusak - x.beres_hilang : x.jumlah; return n ? `<span>${E(x.barang)} <b>${n}</b></span>` : ''; }).join('')}</div>`;
 function kartu(l, i) {
-  const t = l.isi.reduce((a, x) => a + x.jumlah, 0), k = t - l.sisa, b = `<div class="row"><h3 class="x">${E(l.jenis === 'pmb' ? l.acara : l.nama)}</h3>${chip(l)}</div>${l.jenis === 'pmb' ? '' : `<div class="s">${E(l.acara)}</div>`}${isiKartu(l)}<div class="s">${l.pj ? `Dibawa <b>${E(l.pj)}</b>, ` : ''}${l.status === 'Tanggungan' ? 'rusak atau hilang belum diganti' : 'kembali ' + tgl(l.kembali)}</div>${l.status === 'Keluar' && k ? `<div class="prog"><i style="width:${k / t * 100}%"></i></div><small>${k} dari ${t} sudah kembali</small>` : ''}`;
+  const t = (l.isi || []).reduce((a, x) => a + x.jumlah, 0), k = t - l.sisa, b = `<div class="row"><h3 class="x">${E(l.jenis === 'pmb' ? l.acara : l.nama)}</h3>${chip(l)}</div>${l.jenis === 'pmb' ? '' : `<div class="s">${E(l.acara)}</div>`}${isiKartu(l)}<div class="s">${l.pj ? `Dibawa <b>${E(l.pj)}</b>, ` : ''}${l.status === 'Tanggungan' ? 'rusak atau hilang belum diganti' : 'kembali ' + tgl(l.kembali)}</div>${l.status === 'Keluar' && k ? `<div class="prog"><i style="width:${k / t * 100}%"></i></div><small>${k} dari ${t} sudah kembali</small>` : ''}`;
   return l.id ? `<button class="card in" style="--i:${i}" data-klik="detail" data-id="${E(l.id)}">${b}</button>` : `<div class="card in" style="--i:${i}">${b}</div>`;
 }
-let SARING = '';
+/* Kartu menu Peminjam: kotak tanggal, status berwarna di tepi kiri (A21: versi umum tanpa nama orang) */
+const warnaP = l => l.status === 'Rencana' ? (l.lewat ? 'telat' : 'rencana') : l.status === 'Disetujui' ? 'siap' : l.status === 'Keluar' ? (beda(l.kembali) < 0 ? 'telat' : 'keluar') : l.status === 'Tanggungan' ? 'utang' : 'selesai';
+const rentang = l => l.mulai === l.kembali ? tgl(l.mulai) : tgl(l.mulai) + ' s.d. ' + tgl(l.kembali);
+function kartuP(l, i) {
+  const r = (l.rencana || []).filter(x => x.jumlah > (x.diambil || 0)), kurang = (l.rencana || []).filter(x => x.kurang > 0), m = l.mulai || hariIni();
+  const b = `<div class="tgl"><small>${BLN[+m.slice(5, 7) - 1]}</small><b>${+m.slice(8, 10)}</b></div><div class="x"><div class="row"><h3 class="x">${E(l.jenis === 'pmb' ? l.acara : l.nama)}</h3>${chip(l)}</div>
+    <div class="meta">${l.jenis === 'pmb' ? '<span>Bagian Pembangunan</span>' : `<span>${E(l.acara)}</span>`}${l.pj ? `<span>PJ: ${E(l.pj)}</span>` : ''}<span>${rentang(l)}</span></div>
+    ${l.status === 'Rencana' || (l.status === 'Keluar' && r.length) ? `<div class="things rc">${l.status === 'Keluar' ? '<small>Belum diambil:</small>' : ''}${r.map(x => `<span>${E(x.barang)} <b>${x.jumlah - (x.diambil || 0)}</b></span>`).join('') || '<span>Barang belum dipilih</span>'}</div>` : ''}
+    ${l.status !== 'Rencana' && (l.isi || []).length ? isiKartu(l) : ''}${kurang.length ? `<div class="kurang">Stok mungkin kurang: ${kurang.map(x => `${E(x.barang)} (kurang ${x.kurang})`).join(', ')}</div>` : ''}</div>`;
+  return l.id ? `<button class="card kp ${warnaP(l)} in" style="--i:${Math.min(i, 9)}" data-klik="detail" data-id="${E(l.id)}" data-q="${E((l.nama + ' ' + l.acara + ' ' + (l.pj || '')).toLowerCase())}">${b}</button>` : `<div class="card kp ${warnaP(l)} in" style="--i:${Math.min(i, 9)}">${b}</div>`;
+}
+let SARING = '', SARP = '';
 function papan(P, tengah) {
   const o = P.filter(l => l.status === 'Keluar'), a = o.filter(l => l.jenis === 'pmb'), b = o.filter(l => l.jenis !== 'pmb'), sum = z => z.reduce((q, l) => q + l.sisa, 0), A = sum(a), B = sum(b), nl = o.filter(l => beda(l.kembali) < 0).length, nh = o.filter(l => beda(l.kembali) === 0).length, pilih = z => SARING === 'telat' ? z.filter(l => beda(l.kembali) < 0) : SARING === 'hari' ? z.filter(l => beda(l.kembali) === 0) : z;
   const kol = (j, k, z) => `<section class="glass pan"><div class="row"><div class="x"><h2>${j}</h2><small>${k}</small></div></div><div class="list">${pilih(z).map(kartu).join('') || '<p class="s">Tidak ada.</p>'}</div></section>`;
@@ -39,23 +50,36 @@ const kunciCart = k => { const i = k.lastIndexOf('|'); return [k.slice(0, i), k.
 const isiCart = () => Object.entries(D.cart).filter(x => x[1] > 0).map(([k, jumlah]) => { const [barang_id, gudang] = kunciCart(k); return { barang_id, gudang, jumlah }; });
 
 const HAL = {
-  umum: { baca: () => [['umum', {}]], html: d => papan(d.pinjam) },
+  umum: { baca: () => [['umum', {}]], html: d => papan(d.pinjam) + ((d.rencana || []).length ? `<section class="glass pan" style="margin-top:16px"><div class="row"><div class="x"><h2>Rencana peminjaman</h2><small>Sudah tercatat, barang belum diambil</small></div></div><div class="two" style="gap:10px">${d.rencana.map(kartuP).join('')}</div></section>` : '') },
+  peminjam: {
+    baca: () => [['pinjam.list', {}]],
+    html(L) {
+      const grup = { rencana: l => l.status === 'Rencana' || l.status === 'Disetujui', dipinjam: l => l.status === 'Keluar', perlu: l => l.lewat || l.status === 'Tanggungan' || (l.status === 'Keluar' && beda(l.kembali) < 0), selesai: l => l.status === 'Selesai' || l.status === 'Batal' }, n = k => L.filter(grup[k]).length;
+      const aktif = L.filter(l => !grup.selesai(l)).sort((a, b) => (a.mulai < b.mulai ? -1 : 1)), lalu = L.filter(grup.selesai), z = SARP ? L.filter(grup[SARP]) : [...aktif, ...lalu];
+      return judul('Peminjam', 'Daftarkan dulu, barang diambil saat datang ke gudang.') + `<section class="glass pan"><div class="row" style="margin-bottom:12px"><input class="cari" type="search" placeholder="Cari peminjam atau acara" aria-label="Cari peminjam" data-cari style="flex:1 1 200px"><button class="btn sm" data-klik="baru">${ic('plus')} Peminjam baru</button></div>
+        <div class="row saring" style="margin-bottom:12px">${seg('saringP', [['', 'Semua ' + L.length], ['rencana', 'Rencana ' + n('rencana')], ['dipinjam', 'Dipinjam ' + n('dipinjam')], ['perlu', 'Perlu ditindak ' + n('perlu')], ['selesai', 'Selesai ' + n('selesai')]], SARP)}</div>
+        <div class="list">${z.map(kartuP).join('') || '<p class="s">Belum ada peminjam.</p>'}</div></section>`;
+    }
+  },
   beranda: {
     baca: () => [['beranda', {}]],
     html(d) {
-      const t = d.pinjam.filter(l => l.status === 'Disetujui' || l.status === 'Tanggungan');
+      const t = d.pinjam.filter(l => l.status === 'Disetujui' || l.status === 'Tanggungan'), am = d.pinjam.filter(l => l.status === 'Rencana' && beda(l.mulai) <= 1);
       return papan(d.pinjam, `<div class="keys">${d.kunci.map(k => `<div class="glass key">${ic('key')}<div class="x"><b>Kunci Gudang ${E(k.gudang)}</b><br><small>${k.pemegang ? `Dibawa ${E(k.pemegang)} sejak ${waktu(k.sejak)}` : 'Tersimpan di kantor'}</small></div><button class="btn sm ${k.pemegang ? '' : 'alt'}" data-klik="kunci" data-g="${E(k.gudang)}" data-p="${k.pemegang ? 1 : ''}">${k.pemegang ? 'Kembalikan' : 'Ambil'}</button></div>`).join('')}</div>
         ${d.audit && admin() ? `<button class="box tbl" data-buka="audit">${d.audit} audit menunggu persetujuan Anda. Ketuk untuk memeriksa.</button>` : ''}${d.wa_gagal ? `<button class="box r tbl" ${admin() ? 'data-buka="atur"' : 'disabled'}>${d.wa_gagal} pesan WA gagal terkirim.</button>` : ''}
+        ${am.length ? `<section class="glass pan" style="margin-bottom:16px"><div class="row"><div class="x"><h2>Akan mengambil</h2><small>Rencana hari ini dan besok, juga yang belum diambil</small></div><button class="btn sm alt" data-buka="peminjam">Semua peminjam</button></div><div class="two" style="gap:10px">${am.map(kartuP).join('')}</div></section>` : ''}
         ${t.length ? `<section class="glass pan" style="margin-bottom:16px"><div class="row"><h2>Perlu ditindak</h2></div><div class="two" style="gap:10px">${t.map(kartu).join('')}</div></section>` : ''}`);
     }
   },
   pinjam: {
+    induk: 'peminjam',
     baca: () => [['barang.list', {}], ['beranda', {}]],
     sibuk: () => !!D && (D.step > 0 || ['nama', 'acara', 'pj', 'wa'].some(k => D[k]) || !!FOTO.surat),
     sesudah: () => peringatan(),
     html(B, H) {
       if (!D) D = drafBaru();
-      const pm = D.jenis === 'pmb', aktif = B.filter(b => b.aktif), peta = Object.fromEntries(aktif.map(b => [b.id, b])), ent = Object.entries(D.cart).filter(x => x[1] > 0 && peta[kunciCart(x[0])[0]]);
+      if (D.awal) { isiAwal(B); D.awal = null; }
+      const pm = D.jenis === 'pmb', am = D.mode === 'ambil', aktif = B.filter(b => b.aktif), peta = Object.fromEntries(aktif.map(b => [b.id, b])), ent = Object.entries(D.cart).filter(x => x[1] > 0 && peta[kunciCart(x[0])[0]]);
       const fl = (k, l, t, c) => `<label class="f ${c || ''}">${l}<input id="f-${k}" data-f="${k}" type="${t || 'text'}" value="${E(D[k])}" maxlength="150"></label>`;
       const brs = kanan => ent.map(([k, n]) => { const [i, g] = kunciCart(k); return `<div class="line"><span>${E(peta[i].nama)}<br><small>Gudang ${E(g)}</small></span>${kanan(k, n)}</div>`; }).join('');
       let isi;
@@ -66,9 +90,10 @@ const HAL = {
           <section class="glass pan"><div class="row"><h2>${pm ? 'Siapa dan untuk apa' : 'Data peminjam'}</h2></div><div class="form">${pm ? `<label class="f wide">Staf yang membawa<select id="f-pj" data-f="pj"><option value="">Pilih staf</option>${H.staf.map(s => `<option${D.pj === s.nama ? ' selected' : ''}>${E(s.nama)}</option>`).join('')}</select></label>${fl('acara', 'Pekerjaan', '', 'wide')}` : `${fl('nama', 'Bagian atau panitia', '', 'wide')}<div class="box r wide" id="w-utang" hidden></div>${fl('acara', 'Acara', '', 'wide')}${fl('pj', 'Penanggung jawab')}`}${fl('wa', pm ? 'Nomor WA (untuk pengingat, boleh kosong)' : 'Nomor WA', 'tel', pm ? 'wide' : '')}${fl('mulai', 'Dipakai mulai', 'date')}${fl('kembali', 'Harus kembali', 'date')}<div class="wide list" id="w-mepet" hidden><div class="box">SOP: pengajuan paling lambat sehari sebelumnya. Tulis alasan untuk melanjutkan.</div>${fl('alasan', 'Alasan mendadak')}</div></div><div class="bye"><button class="btn" data-klik="langkah" data-v="1">Lanjut pilih barang</button></div></section></div>`;
       } else if (D.step === 1) {
         isi = `<div class="shop"><section><div class="row" style="margin-bottom:12px">${seg('gudang', GUD.map(g => [g, 'Gudang ' + g]), D.g)}<input class="cari" type="search" placeholder="Cari barang" aria-label="Cari barang" data-cari style="flex:1 1 170px"><button class="btn sm alt" data-klik="plong">${ic('plus')} Hitung per plong</button></div>${kotakPerlu()}<div class="list">${aktif.map(b => { const k = b.id + '|' + D.g, n = D.cart[k] || 0, ada = b.stok[D.g].bebas; return `<div class="card item" data-q="${E(b.nama.toLowerCase())}">${pic(b.kelompok)}<div class="x"><h3>${E(b.nama)}</h3><small>${Math.max(0, ada)} ${E(b.satuan)} tersedia</small></div>${n ? num('cart', k, n) : `<button class="btn alt sm" data-klik="cart" data-k="${k}" data-d="1" ${ada > 0 ? '' : 'disabled'}>${ic('plus')} Tambah</button>`}</div>`; }).join('')}</div></section>
-          <aside class="glass pan side" id="cart"><div class="row">${ic('cart')}<h2 class="x">Keranjang</h2><span class="chip pop"><span data-total>${totalCart()}</span> unit</span></div>${brs((k, n) => num('cart', k, n)) || '<p class="s">Belum ada barang. Ketuk Tambah di daftar.</p>'}<div class="bye"><button class="btn" data-klik="langkah" data-v="2" ${ent.length ? '' : 'disabled'}>Lanjut periksa</button></div></aside></div><div class="glass mobar"><b><span data-total>${totalCart()}</span> unit</b><button class="btn" data-klik="langkah" data-v="2" ${ent.length ? '' : 'disabled'}>Lanjut periksa</button></div>`;
-      } else isi = `<div class="two"><section class="glass pan"><div class="row"><h2>Barang</h2></div>${kotakPerlu()}${brs((k, n) => `<b>${n}</b>`)}</section><section class="glass pan"><div class="row"><h2>${E(pm ? 'Bagian Pembangunan' : D.nama)}</h2></div>${baris([[pm ? 'Pekerjaan' : 'Acara', D.acara], ['Penanggung jawab', D.pj], ['Nomor WA', D.wa], ['Dipakai', tgl(D.mulai)], ['Harus kembali', tgl(D.kembali)], ['Alasan mendadak', D.mulai <= hariIni() && !pm ? D.alasan : '']])}${pm ? `<h3 style="margin:16px 0 8px">Foto barang saat keluar</h3>${kotakFoto('keluar', 'Foto barang')}` : `<label class="f" style="margin-top:12px">Bantuan yang diminta<select id="f-bantuan" data-f="bantuan">${['', 'Truk', 'Pemasangan', 'Truk dan pemasangan'].map(x => `<option value="${x}"${D.bantuan === x ? ' selected' : ''}>${x || 'Tidak ada'}</option>`).join('')}</select></label>`}<div class="bye"><button class="btn" data-klik="simpanPinjam">${pm ? 'Serahkan barang' : 'Setujui peminjaman'}</button></div></section></div>`;
-      return judul('Catat barang keluar', 'Tiga langkah, lalu peminjam tampil di halaman utama.') + `<div class="steps">${[pm ? 'Pekerjaan' : 'Surat', 'Pilih barang', 'Periksa'].map((x, i) => `<button data-klik="langkah" data-v="${i}" ${D.step === i ? 'aria-current="step"' : ''}>${x}</button>`).join('')}</div>` + isi;
+          <aside class="glass pan side" id="cart"><div class="row">${ic('cart')}<h2 class="x">Keranjang</h2><span class="chip pop"><span data-total>${totalCart()}</span> unit</span></div>${brs((k, n) => num('cart', k, n)) || '<p class="s">Belum ada barang. Ketuk Tambah di daftar.</p>'}<div class="bye"><button class="btn" data-klik="langkah" data-v="2" ${ent.length || !am ? '' : 'disabled'}>Lanjut periksa</button></div></aside></div><div class="glass mobar"><b><span data-total>${totalCart()}</span> unit</b><button class="btn" data-klik="langkah" data-v="2" ${ent.length || !am ? '' : 'disabled'}>Lanjut periksa</button></div>`;
+      } else isi = `<div class="two"><section class="glass pan"><div class="row"><h2>Barang</h2></div>${kotakPerlu()}${brs((k, n) => `<b>${n}</b>`) || '<p class="s">Belum ada barang. Boleh disimpan sebagai rencana, barang dipilih saat diambil.</p>'}</section><section class="glass pan"><div class="row"><h2>${E(pm ? 'Bagian Pembangunan' : D.nama)}</h2></div>${baris([[pm ? 'Pekerjaan' : 'Acara', D.acara], ['Penanggung jawab', D.pj], ['Nomor WA', D.wa], ['Dipakai', tgl(D.mulai)], ['Harus kembali', tgl(D.kembali)], ['Alasan mendadak', D.mulai <= hariIni() && !pm ? D.alasan : '']])}${pm || am ? '' : `<label class="f" style="margin-top:12px">Bantuan yang diminta<select id="f-bantuan" data-f="bantuan">${['', 'Truk', 'Pemasangan', 'Truk dan pemasangan'].map(x => `<option value="${x}"${D.bantuan === x ? ' selected' : ''}>${x || 'Tidak ada'}</option>`).join('')}</select></label>`}${ent.length ? `<h3 style="margin:16px 0 8px">Foto barang saat diserahkan${am ? '' : ' <small>(hanya bila diambil sekarang)</small>'}</h3>${kotakFoto('keluar', 'Foto barang')}` : ''}<div class="bye">${am ? '<button class="btn alt" data-klik="batalAmbil">Batal</button>' : '<button class="btn alt" data-klik="simpanPinjam" data-v="rencana">Simpan sebagai rencana</button>'}${ent.length ? '<button class="btn" data-klik="simpanPinjam" data-v="serah">Serahkan sekarang</button>' : ''}</div></section></div>`;
+      const langkahnya = am ? [['Pilih barang', 1], ['Periksa', 2]] : [[pm ? 'Pekerjaan' : 'Surat', 0], ['Pilih barang', 1], ['Periksa', 2]];
+      return judul(am ? 'Ambil barang' : 'Peminjam baru', am ? `${E(pm ? D.acara : D.nama)}. Pilih barang yang dibawa sekarang; sisanya boleh diambil lain waktu.` : 'Isi data peminjam. Barang boleh dipilih sekarang atau saat diambil.') + `<div class="steps">${langkahnya.map(([x, i]) => `<button data-klik="langkah" data-v="${i}" ${D.step === i ? 'aria-current="step"' : ''}>${x}</button>`).join('')}</div>` + isi;
     }
   },
   barang: {
@@ -107,6 +132,14 @@ function peringatan() {
   const u = $('#w-utang'), m = $('#w-mepet'), H = DATA.pinjam[1], nm = D.nama.trim().toLowerCase();
   if (m) m.hidden = D.jenis === 'pmb' || !D.mulai || D.mulai > hariIni();
   if (u) { const l = nm && H.pinjam.filter(x => x.jenis !== 'pmb' && x.nama.trim().toLowerCase() === nm && (x.utang > 0 || (x.status === 'Keluar' && beda(x.kembali) < 0))); u.hidden = !(l && l.length); if (!u.hidden) u.textContent = D.nama.trim() + ' masih punya barang terlambat atau tanggungan. Pertimbangkan dulu sebelum meminjamkan lagi.'; }
+}
+/* Mode ambil: keranjang diisi dari sisa rencana, Gudang PMB dulu lalu Wakaf. */
+function isiAwal(B) {
+  for (const r of D.awal) {
+    const b = B.find(x => x.id === r.barang_id && x.aktif); let sisa = r.jumlah - (r.diambil || 0); if (!b || sisa <= 0) continue;
+    for (const g of GUD) { const j = Math.min(sisa, Math.max(0, b.stok[g].bebas)); if (j) { D.cart[b.id + '|' + g] = j; sisa -= j; } }
+    if (sisa > 0) toast(`${b.nama}: kurang ${sisa} dari rencana. Pilih pengganti bila ada.`, true);
+  }
 }
 function aturCart(k, n, dari) {
   const [id, g] = kunciCart(k), b = brgSemua().find(x => x.id === id); if (!b) return false;
@@ -168,13 +201,14 @@ function pakaiAi(a) {
 /* ---- rincian peminjaman ---- */
 let RINCI = null;
 function gambarDetail() {
-  const l = RINCI, f = (j, t) => j ? `<button class="btn sm alt" data-klik="foto" data-j="${E(j)}">${ic('cam')} ${t}</button>` : '', k = l.status === 'Keluar', s = l.status === 'Disetujui';
-  dialog(`<div class="row"><h2 class="x">${E(l.nama)}</h2>${chip(l)}</div><p class="s">No. ${l.nomor}, ${E(l.acara)}</p>${isiKartu(l)}${baris([['Penanggung jawab', l.pj], ['Nomor WA', l.wa], ['Dipakai', tgl(l.mulai)], ['Harus kembali', tgl(l.kembali)], ['Disetujui', l.disetujui + ', ' + waktu(l.dibuat)], ['Diserahkan', l.diserahkan && l.diserahkan + ', ' + waktu(l.waktu_serah)], ['Alasan mendadak', l.alasan], ['Bantuan', l.bantuan], ['Keterangan', l.ket]])}
-    <div class="row" style="margin-top:12px">${f(l.surat, 'Surat')}${f(l.foto, 'Foto keluar')}</div>
+  const l = RINCI, f = (j, t) => j ? `<button class="btn sm alt" data-klik="foto" data-j="${E(j)}">${ic('cam')} ${t}</button>` : '', k = l.status === 'Keluar', s = l.status === 'Disetujui', rc = l.status === 'Rencana';
+  dialog(`<div class="row"><h2 class="x">${E(l.nama)}</h2>${chip(l)}</div><p class="s">No. ${l.nomor}, ${E(l.acara)}</p>${l.rencana.length ? `<h3 style="margin:12px 0 6px">Rencana barang</h3>${l.rencana.map(x => `<div class="line"><span>${E(x.barang)}${x.kurang ? ` <b class="merah">(stok mungkin kurang ${x.kurang})</b>` : ''}</span><span>${x.diambil ? `${x.diambil} dari ` : ''}${x.jumlah} ${E(x.satuan)}${x.diambil ? ' diambil' : ''}</span></div>`).join('')}` : rc ? '<p class="s">Barang belum dipilih.</p>' : ''}${(l.isi || []).length ? `<h3 style="margin:12px 0 6px">Sudah dibawa</h3>${isiKartu(l)}` : ''}${baris([['Penanggung jawab', l.pj], ['Nomor WA', l.wa], ['Dipakai', tgl(l.mulai)], ['Harus kembali', tgl(l.kembali)], [l.status === 'Rencana' || l.rencana.length ? 'Dicatat' : 'Disetujui', l.disetujui + ', ' + waktu(l.dibuat)], ['Diserahkan', l.serahan.length > 1 ? '' : l.diserahkan && l.diserahkan + ', ' + waktu(l.waktu_serah)], ['Alasan mendadak', l.alasan], ['Bantuan', l.bantuan], ['Keterangan', l.ket]])}
+    <div class="row" style="margin-top:12px">${f(l.surat, 'Surat')}${l.serahan.length > 1 ? '' : f(l.foto, 'Foto keluar')}</div>
+    ${l.serahan.length > 1 ? `<h3 style="margin-top:16px">Pengambilan</h3>${l.serahan.map(x => `<div class="line"><span>${x.jumlah} unit<br><small>${waktu(x.waktu)}, ${E(x.oleh)}</small></span>${f(x.foto, 'Foto')}</div>`).join('')}` : ''}
     ${l.kembalian.length ? `<h3 style="margin-top:16px">Pengembalian</h3>${l.kembalian.map(x => { const n = x.rinci.reduce((a, r) => [a[0] + r.baik, a[1] + r.rusak, a[2] + r.hilang], [0, 0, 0]); return `<div class="line"><span class="${x.batal ? 'coret' : ''}">${n[0]} baik, ${n[1]} rusak, ${n[2]} hilang<br><small>${waktu(x.waktu)}, ${E(x.oleh)}${x.ket ? '. ' + E(x.ket) : ''}${x.batal ? '. Dibatalkan: ' + E(x.batal) : ''}</small></span><span class="row">${f(x.foto, 'Foto')}${admin() && !x.batal ? `<button class="btn sm alt" data-klik="kembaliBatal" data-id="${E(x.id)}">Batalkan</button>` : ''}</span></div>`; }).join('')}` : ''}
     ${l.pesan.length ? `<details style="margin-top:14px"><summary>Pesan WA (${l.pesan.length})</summary>${l.pesan.map(w => `<div class="wa">${E(w.isi)}\n\n<small>${waktu(w.waktu)}: ${E(w.status)}${w.galat ? ', ' + E(w.galat) : ''}</small></div>`).join('')}</details>` : ''}
     ${s ? `<h3 style="margin:16px 0 8px">Foto barang saat diserahkan</h3>${kotakFoto('keluar', 'Foto barang')}` : ''}
-    <div class="bye">${s ? '<button class="btn alt" data-klik="batal">Batalkan</button>' : ''}${s || k ? '<button class="btn alt" data-klik="tanggal">Ubah tanggal</button>' : ''}${k && l.wa ? '<button class="btn alt" data-klik="ingat">Ingatkan WA</button>' : ''}${l.utang && admin() ? '<button class="btn alt" data-klik="beres">Bereskan tanggungan</button>' : ''}<button class="btn alt" data-klik="tutup">Tutup</button>${s ? `<button class="btn" data-klik="serah" ${FOTO.keluar ? '' : 'disabled'}>Serahkan barang</button>` : ''}${k ? '<button class="btn" data-klik="terima">Terima kembali</button>' : ''}</div>`);
+    <div class="bye">${s || rc ? '<button class="btn alt" data-klik="batal">Batalkan</button>' : ''}${s || k || rc ? '<button class="btn alt" data-klik="tanggal">Ubah tanggal</button>' : ''}${k ? '<button class="btn alt" data-klik="ambilBarang">Ambil barang lagi</button>' : ''}${k && l.wa ? '<button class="btn alt" data-klik="ingat">Ingatkan WA</button>' : ''}${l.utang && admin() ? '<button class="btn alt" data-klik="beres">Bereskan tanggungan</button>' : ''}<button class="btn alt" data-klik="tutup">Tutup</button>${s ? `<button class="btn" data-klik="serah" ${FOTO.keluar ? '' : 'disabled'}>Serahkan barang</button>` : ''}${k ? '<button class="btn" data-klik="terima">Terima kembali</button>' : ''}${rc ? '<button class="btn" data-klik="ambilBarang">Ambil barang</button>' : ''}</div>`);
 }
 function gambarTerima() {
   const l = RINCI, jelek = Object.values(RET.c).some(q => q[1] + q[2] > 0);
@@ -360,6 +394,7 @@ const KLIK = {
   hapusPlong() { D.perlu = {}; gambar(); toast('Hitungan dihapus. Isi keranjang tetap.'); },
   langkah(d) {
     const v = +d.v, balik = (t, k) => { if (D.step) { D.step = 0; gambar(); } toast(t, true); const e = k && $('#f-' + k); if (e) e.focus(); };
+    if (D.mode === 'ambil') { if (v === 2 && !isiCart().length) return toast('Pilih barang dulu.', true); D.step = Math.max(1, v); return gambar(true); }
     if (v > 0) {
       const pm = D.jenis === 'pmb', k = (pm ? ['pj', 'acara', 'mulai', 'kembali'] : ['nama', 'acara', 'pj', 'wa', 'mulai', 'kembali']).find(x => !String(D[x]).trim());
       if (!pm && !FOTO.surat) return balik('Foto surat dulu.');
@@ -367,9 +402,8 @@ const KLIK = {
       const w = D.wa.replace(/\D/g, '').replace(/^(0|62)?/, '62'); if (D.wa.trim() && !/^628\d{7,12}$/.test(w)) return balik('Nomor WA tidak valid. Contoh: 081234567890.', 'wa');
       if (D.kembali < D.mulai || D.kembali < hariIni()) return balik('Tanggal kembali terlalu awal.', 'kembali');
       if (!pm && D.mulai <= hariIni() && !D.alasan.trim()) return balik('Tulis alasan pengajuan mendadak.', 'alasan');
-      if (v === 2 && !isiCart().length) { toast('Pilih barang dulu.', true); if (D.step === 1) return; D.step = 1; return gambar(true); }
     }
-    D.step = v; hapusFoto(D.jenis === 'pmb' && v < 2 ? 'keluar' : ''); gambar(true);
+    D.step = v; if (v < 2) hapusFoto('keluar'); gambar(true);
   },
   cart(d, el) { const lama = D.cart[d.k] || 0, n = lama + Number(d.d), f = n > lama ? terbang(el) : () => { }; if (!aturCart(d.k, n)) return; if (!D.cart[d.k]) delete D.cart[d.k]; gambar(); if ((D.cart[d.k] || 0) > lama) f(); },
   async ai(d, btn) {
@@ -383,9 +417,21 @@ const KLIK = {
     } catch (x) { if (x.code === 'AUTH') return galat(x); toast('AI gagal membaca: ' + x.message + ' Silakan isi sendiri.', true); if ($('#surat')) $('#surat').classList.remove('scan'); btn.disabled = false; }
   },
   async simpanPinjam(d, btn) {
-    const pm = D.jenis === 'pmb', saat = D; if (pm && !FOTO.keluar) return toast('Ambil foto barang dulu.', true);
-    const r = await simpan(btn, 'pinjam.simpan', async () => ({ jenis: saat.jenis, nama: saat.nama, pj: saat.pj, wa: saat.wa, acara: saat.acara, mulai: saat.mulai, kembali: saat.kembali, alasan: saat.mulai <= hariIni() ? saat.alasan : '', bantuan: pm ? '' : saat.bantuan, isi: isiCart(), [pm ? 'foto' : 'surat']: await unggah(pm ? 'keluar' : 'surat') }));
-    if (!r) return; D = null; hapusFoto('surat'); hapusFoto('keluar'); buka('beranda'); if (pm) sukses(r.data, r.message); else toast(r.message);
+    const pm = D.jenis === 'pmb', saat = D, rc = d.v === 'rencana', isi = isiCart();
+    if (!rc && !isi.length) return toast('Pilih barang dulu.', true);
+    if (!rc && !FOTO.keluar) return toast('Ambil foto barang dulu.', true);
+    const jml = {}; isi.forEach(x => { jml[x.barang_id] = (jml[x.barang_id] || 0) + x.jumlah; });
+    const r = saat.mode === 'ambil' ? await simpan(btn, 'pinjam.ambil', async () => ({ id: saat.id, isi, foto: await unggah('keluar') }))
+      : await simpan(btn, 'pinjam.simpan', async () => ({ jenis: saat.jenis, nama: saat.nama, pj: saat.pj, wa: saat.wa, acara: saat.acara, mulai: saat.mulai, kembali: saat.kembali, alasan: saat.mulai <= hariIni() ? saat.alasan : '', bantuan: pm ? '' : saat.bantuan, ...(rc ? { rencana: 'ya', isi: Object.entries(jml).map(([barang_id, jumlah]) => ({ barang_id, jumlah })) } : { isi, foto: await unggah('keluar') }), ...(pm ? {} : { surat: await unggah('surat') }) }));
+    if (!r) return; D = null; hapusFoto('surat'); hapusFoto('keluar'); SARP = ''; buka('peminjam'); if (rc) toast(r.message); else sukses(r.data, r.message);
+  },
+  baru() { D = drafBaru(); hapusFoto('surat'); hapusFoto('keluar'); buka('pinjam'); },
+  batalAmbil() { D = null; hapusFoto('keluar'); buka('peminjam'); },
+  saringP(d) { SARP = SARP === d.v ? '' : d.v; gambar(); },
+  ambilBarang() {
+    const l = RINCI; tutup(); hapusFoto('keluar');
+    D = { ...drafBaru(l.jenis), mode: 'ambil', id: l.id, step: 1, nama: l.nama, acara: l.acara, pj: l.pj, wa: l.wa, mulai: l.mulai, kembali: l.kembali, awal: l.rencana || [] };
+    buka('pinjam');
   },
   /* rincian */
   async detail(d) { try { hapusFoto('keluar'); hapusFoto('kembali'); RINCI = { id: d.id }; await segarDetail(); gambarDetail(); } catch (x) { galat(x); } },

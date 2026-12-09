@@ -72,3 +72,17 @@ dialog{border:1px solid var(--edge);border-radius:26px;background:var(--sky2);co
 .wrap{padding-top:max(14px,env(safe-area-inset-top));padding-bottom:calc(130px + env(safe-area-inset-bottom))}.dock{margin-bottom:env(safe-area-inset-bottom)}
 @media(max-width:640px){#net{display:none}#net.galat{display:block}#scene{top:215px}.sub #scene{top:90px}.dialog{padding:18px}}
 .aimodel{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:14px;font-weight:700}.aimodel select{flex:1;min-width:0;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--in);padding:6px 10px;font-size:14px;font-weight:500}
+/* Menu Peminjam: kartu berwarna per status (rencana biru, siap kuning, dipinjam hijau, terlambat merah, tanggungan oranye, selesai abu-abu) */
+:root{--st-rencana:#2563eb;--st-siap:#d99a00;--st-keluar:#0e9f6e;--st-telat:#d63a2f;--st-utang:#e8730c;--st-selesai:#94a3a0;--bbg:#dbe8ff;--bink:#1d4ed8}
+@media(prefers-color-scheme:dark){:root{--st-rencana:#6ea0ff;--st-siap:#ffd166;--st-keluar:#3ddba4;--st-telat:#ff8a80;--st-utang:#ffab5e;--st-selesai:#6f8a83;--bbg:#1e3263;--bink:#a9c4ff}}
+.chip.b{background:var(--bbg);color:var(--bink)}
+.card.kp{display:flex;gap:14px;align-items:flex-start;border-left:5px solid var(--warna,var(--line))}
+.kp.rencana{--warna:var(--st-rencana)}.kp.siap{--warna:var(--st-siap)}.kp.keluar{--warna:var(--st-keluar)}.kp.telat{--warna:var(--st-telat)}.kp.utang{--warna:var(--st-utang)}.kp.selesai{--warna:var(--st-selesai);opacity:.7}
+.kp .tgl{flex:0 0 52px;display:grid;justify-items:center;border-radius:12px;padding:5px 0 3px;background:var(--soft);line-height:1.1}.kp .tgl small{font-size:11px;font-weight:800;text-transform:uppercase;color:var(--warna)}.kp .tgl b{font-size:22px}
+.kp .x{min-width:0}.kp h3{margin:0;font-size:16px}
+.kp .meta{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--mut);margin:4px 0 6px}
+.things.rc span{border:1px dashed var(--warna)}
+.kp .kurang{margin-top:8px;font-size:13px;font-weight:700;color:var(--yel);background:var(--yelbg);border-radius:10px;padding:4px 10px}
+.merah{color:var(--red)}
+.saring .seg{display:flex;flex-wrap:wrap;border-radius:18px}
+.kp>.x{flex:1}
