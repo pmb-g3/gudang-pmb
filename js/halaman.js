@@ -73,7 +73,7 @@ const HAL = {
   },
   barang: {
     baca: () => [['barang.list', {}]],
-    html: B => judul('Barang di gudang', 'Ketuk barang untuk melihat rincian atau mencatat perubahan.') + `<section class="glass pan"><div class="row"><input class="cari" type="search" placeholder="Cari barang" aria-label="Cari barang" data-cari style="flex:1 1 180px">${admin() ? `<button class="btn sm" data-klik="barangForm">${ic('plus')} Jenis barang</button>` : ''}</div><div class="scroll"><table><thead><tr><th>Barang</th><th>PMB</th><th>Wakaf</th><th>Rusak</th><th>Keluar</th></tr></thead><tbody>${B.map(b => `<tr data-q="${E(b.nama.toLowerCase())}"${b.aktif ? '' : ' class="redup"'}><td><button class="tautan" data-klik="barang" data-id="${E(b.id)}">${E(b.nama)}</button>${b.aktif ? '' : ' <small>nonaktif</small>'}</td><td>${b.stok.PMB.baik}</td><td>${b.stok.Wakaf.baik}</td><td>${b.stok.PMB.rusak + b.stok.Wakaf.rusak || '-'}</td><td>${b.keluar ? `<span class="chip y">${b.keluar}</span>` : '-'}</td></tr>`).join('')}</tbody></table></div></section>`
+    html: B => judul('Barang di gudang', 'Ketuk barang untuk melihat rincian atau mencatat perubahan.') + `<section class="glass pan"><div class="row"><input class="cari" type="search" placeholder="Cari barang" aria-label="Cari barang" data-cari style="flex:1 1 180px">${admin() ? `<button class="btn sm" data-klik="barangForm">${ic('plus')} Jenis barang</button><button class="btn sm alt" data-klik="ekspor">Ekspor Excel</button><button class="btn sm alt" data-klik="impor">Impor Excel</button>` : ''}</div><div class="scroll"><table><thead><tr><th>Barang</th><th>PMB</th><th>Wakaf</th><th>Rusak</th><th>Keluar</th></tr></thead><tbody>${B.map(b => `<tr data-q="${E(b.nama.toLowerCase())}"${b.aktif ? '' : ' class="redup"'}><td><button class="tautan" data-klik="barang" data-id="${E(b.id)}">${E(b.nama)}</button>${b.aktif ? '' : ' <small>nonaktif</small>'}</td><td>${b.stok.PMB.baik}</td><td>${b.stok.Wakaf.baik}</td><td>${b.stok.PMB.rusak + b.stok.Wakaf.rusak || '-'}</td><td>${b.keluar ? `<span class="chip y">${b.keluar}</span>` : '-'}</td></tr>`).join('')}</tbody></table></div></section>`
   },
   audit: {
     baca: () => [['barang.list', {}], ['opname.list', {}]],
@@ -82,8 +82,9 @@ const HAL = {
       const tunggu = O.filter(o => o.status === 'Menunggu'), g = AUD.g, ada = tunggu.find(o => o.gudang === g), aktif = B.filter(b => b.aktif), isi = aktif.filter(b => AUD.c[g + '|b|' + b.id]).length;
       const tabel = z => z.length ? `<div class="scroll"><table><thead><tr><th>Barang</th><th>Sistem</th><th>Hitung</th><th>Selisih</th></tr></thead><tbody>${z.flatMap(x => [['baik', x.sb, x.hb], ['rusak', x.sr, x.hr]].filter(y => y[1] !== y[2]).map(y => `<tr><td>${E(x.barang)} <small>${y[0]}</small></td><td>${y[1]}</td><td>${y[2]}</td><td><span class="chip ${y[2] < y[1] ? 'r' : ''}">${y[2] > y[1] ? '+' : ''}${y[2] - y[1]}</span></td></tr>`)).join('')}</tbody></table></div>` : '<p class="s">Semua barang cocok.</p>';
       return judul('Audit gudang', 'Hitung barang yang ada di gudang. Angka sistem sengaja disembunyikan.')
+        + `<div class="row alat" style="margin-bottom:14px">${admin() ? `<button class="btn sm" data-klik="barangForm">${ic('plus')} Tambah barang</button><button class="btn sm alt" data-klik="ekspor">Ekspor Excel</button><button class="btn sm alt" data-klik="impor">Impor Excel</button>` : ''}<button class="btn sm alt" data-klik="lembar">Lembar audit PDF</button></div>`
         + tunggu.map(o => `<section class="glass pan" style="margin-bottom:16px"><div class="row"><div class="x"><h2>Gudang ${E(o.gudang)}: ${o.beda.length ? o.beda.length + ' barang tidak cocok' : 'semua cocok'}</h2><small>Dihitung ${E(o.oleh)}, ${waktu(o.waktu)}</small></div></div>${tabel(o.beda)}${admin() ? `<div class="bye"><button class="btn alt" data-klik="putus" data-id="${E(o.id)}" data-v="tidak">Tolak, hitung ulang</button><button class="btn" data-klik="putus" data-id="${E(o.id)}" data-v="ya">Setujui</button></div>` : '<div class="box" style="margin-top:12px">Menunggu persetujuan admin.</div>'}</section>`).join('')
-        + `<section class="glass pan" style="margin-bottom:16px"><div class="row">${seg('audG', GUD.map(x => [x, 'Gudang ' + x]), g)}</div>${ada ? `<p class="s">Audit Gudang ${E(g)} sedang menunggu admin.</p>` : `<div class="prog"><i id="ap" style="width:${isi / aktif.length * 100}%"></i></div><div class="g3" style="border:0"><small>Barang</small><small class="t">Baik</small><small class="t">Rusak</small></div>${aktif.map(b => `<div class="g3"><b>${E(b.nama)}</b>${['b', 'r'].map(x => { const k = g + '|' + x + '|' + b.id; return `<input class="hit" id="h-${k}" inputmode="numeric" data-h="${k}" value="${E(AUD.c[k] ?? '')}" placeholder="${x === 'r' ? '0' : ''}" aria-label="${E(b.nama)} ${x === 'b' ? 'baik' : 'rusak'}">`; }).join('')}</div>`).join('')}<div class="bye"><button class="btn" data-klik="simpanAudit">Kirim hasil hitungan</button></div>`}</section>`
+        + `<section class="glass pan" style="margin-bottom:16px"><div class="row">${seg('audG', GUD.map(x => [x, 'Gudang ' + x]), g)}</div>${ada ? `<p class="s">Audit Gudang ${E(g)} sedang menunggu admin.</p>` : `<div class="prog"><i id="ap" style="width:${isi / aktif.length * 100}%"></i></div><div class="g3" style="border:0"><small>Barang</small><small class="t">Baik</small><small class="t">Rusak</small></div>${aktif.map(b => `<div class="g3">${admin() ? `<button class="tautan" data-klik="barangForm" data-id="${E(b.id)}" title="Ubah barang"><b>${E(b.nama)}</b></button>` : `<b>${E(b.nama)}</b>`}${['b', 'r'].map(x => { const k = g + '|' + x + '|' + b.id; return `<input class="hit" id="h-${k}" inputmode="numeric" data-h="${k}" value="${E(AUD.c[k] ?? '')}" placeholder="${x === 'r' ? '0' : ''}" aria-label="${E(b.nama)} ${x === 'b' ? 'baik' : 'rusak'}">`; }).join('')}</div>`).join('')}<div class="bye"><button class="btn" data-klik="simpanAudit">Kirim hasil hitungan</button></div>`}</section>`
         + (O.length > tunggu.length ? `<section class="glass pan"><div class="row"><h2>Audit sebelumnya</h2></div><div class="list">${O.filter(o => o.status !== 'Menunggu').map(o => `<details class="card"><summary><b>Gudang ${E(o.gudang)}, ${waktu(o.waktu)}</b> <span class="chip">${E(o.status)}</span><br><small>${o.beda.length} selisih. ${E(o.alasan)}</small></summary>${tabel(o.beda)}</details>`).join('')}</div></section>` : '');
     }
   },
@@ -97,7 +98,7 @@ const HAL = {
     }
   },
   akun: { induk: 'lain', baca: () => [['akun.list', {}]], html: L => judul('Akun staf') + `<section class="glass pan"><div class="row"><span class="x"></span><button class="btn sm" data-klik="akunForm">${ic('plus')} Akun</button></div><div class="list">${L.map(a => `<div class="card"><div class="row"><div class="x"><b>${E(a.nama)}</b><br><small>${E(a.username)}, ${E(PERAN[a.peran])}${a.status === 'Aktif' ? '' : ', nonaktif'}</small></div><button class="btn sm alt" data-klik="akunForm" data-id="${E(a.id)}">Ubah</button></div></div>`).join('')}</div></section>` },
-  atur: { induk: 'lain', baca: () => [['atur', {}]], html: a => judul('Pengaturan WA') + `<section class="glass pan" style="margin-bottom:16px"><div class="row"><h2 class="x">Pengingat otomatis</h2><button class="btn sm alt" data-klik="aturForm">Ubah</button></div>${baris([['Kirim WA', a.wa_aktif === 'ya' ? 'Aktif' : 'Dimatikan'], ['Jam pengingat', String(a.wa_jam).padStart(2, '0') + '.00 WIB'], ['Penutup pesan', a.wa_penutup]])}<p class="s" style="margin-top:10px">Kunci Fonnte disimpan di Apps Script, tidak di aplikasi ini.</p></section><section class="glass pan"><div class="row"><h2>Antrean dan pesan gagal</h2></div><div class="list">${a.gagal.map(w => `<div class="card"><div class="row"><div class="x"><b>${E(w.nama)}</b><br><small>${waktu(w.waktu)}, ${E(w.tujuan)}. ${E(w.galat)}</small></div><span class="chip ${w.status === 'Gagal' ? 'r' : 'y'}">${E(w.status)}</span>${w.status === 'Gagal' ? `<button class="btn sm alt" data-klik="waUlang" data-id="${E(w.id)}">Kirim ulang</button>` : ''}</div></div>`).join('') || '<p class="s">Tidak ada. Semua pesan sudah terkirim.</p>'}</div></section>` }
+  atur: { induk: 'lain', baca: () => [['atur', {}]], sesudah: () => { if (!KST) cekKunci(); }, html: a => judul('Pengaturan WA') + `<section class="glass pan" style="margin-bottom:16px"><div class="row"><h2 class="x">Pengingat otomatis</h2><button class="btn sm alt" data-klik="aturForm">Ubah</button></div>${baris([['Kirim WA', a.wa_aktif === 'ya' ? 'Aktif' : 'Dimatikan'], ['Jam pengingat', String(a.wa_jam).padStart(2, '0') + '.00 WIB'], ['Penutup pesan', a.wa_penutup]])}</section><section class="glass pan" style="margin-bottom:16px"><div class="row"><h2 class="x">Token Fonnte dan kunci AI</h2></div><div id="k-status">${isiKunci()}</div><div class="row" style="margin-top:12px"><button class="btn sm" data-klik="kunciForm">Isi atau ganti</button><button class="btn sm alt" data-klik="waUji">Kirim WA uji</button></div><p class="s" style="margin-top:10px">Token Fonnte: fonnte.com, menu Device, salin Token (nomor WA Pembangunan harus tersambung). Kunci Gemini: aistudio.google.com/apikey. Keduanya disimpan di Apps Script dan tidak pernah ditampilkan lagi.</p></section><section class="glass pan" style="margin-bottom:16px"><div class="row"><h2 class="x">Contoh pesan WA</h2></div><p class="s">Nama, barang, dan tanggal diisi otomatis dari data peminjaman. Penutup bisa diubah lewat tombol Ubah di atas.</p><div class="list" style="margin-top:10px">${a.contoh.map(c => `<details class="card"><summary><b>${E(c.judul)}</b></summary><div class="wa">${E(c.isi)}</div></details>`).join('')}</div></section><section class="glass pan"><div class="row"><h2>Antrean dan pesan gagal</h2></div><div class="list">${a.gagal.map(w => `<div class="card"><div class="row"><div class="x"><b>${E(w.nama)}</b><br><small>${waktu(w.waktu)}, ${E(w.tujuan)}. ${E(w.galat)}</small></div><span class="chip ${w.status === 'Gagal' ? 'r' : 'y'}">${E(w.status)}</span>${w.status === 'Gagal' ? `<button class="btn sm alt" data-klik="waUlang" data-id="${E(w.id)}">Kirim ulang</button>` : ''}</div></div>`).join('') || '<p class="s">Tidak ada. Semua pesan sudah terkirim.</p>'}</div></section>` }
 };
 
 /* ---- peminjaman ---- */
@@ -195,6 +196,130 @@ function ketik(t) {
 }
 const segarDetail = async () => { RINCI = (await panggil('pinjam.detail', { id: RINCI.id })).data; };
 
+/* ---- Excel & lembar audit ---- */
+async function muatXlsx() {
+  if (!window.XLSX) await new Promise((r, x) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; s.onload = r; s.onerror = () => x(new Error('Gagal memuat pembuat Excel. Periksa jaringan.')); document.head.append(s); });
+}
+const daftarBarang = () => (KINI === 'audit' || KINI === 'barang' ? DATA[KINI][0] : DATA.barang && DATA.barang[0]) || [];
+const KOL = ['ID (jangan diubah)', 'No', 'Nama barang', 'Kelompok', 'Satuan', 'Letak', 'Status', 'Baik PMB', 'Rusak PMB', 'Baik Wakaf', 'Rusak Wakaf', 'Sedang dipinjam'];
+async function eksporBarang() {
+  await muatXlsx();
+  const B = daftarBarang(), w = XLSX.utils.book_new();
+  const h = XLSX.utils.aoa_to_sheet([KOL, ...B.map((b, i) => [b.id, i + 1, b.nama, b.kelompok, b.satuan, b.letak || '', b.aktif ? 'Dipakai' : 'Nonaktif', b.stok.PMB.baik, b.stok.PMB.rusak, b.stok.Wakaf.baik, b.stok.Wakaf.rusak, b.keluar])]);
+  h['!cols'] = [8, 5, 34, 16, 10, 16, 10, 10, 10, 11, 11, 15].map(wch => ({ wch })); h['!freeze'] = { xSplit: 0, ySplit: 1 };
+  const p = XLSX.utils.aoa_to_sheet([['Cara memakai berkas ini'], [''],
+    ['1. Ubah nama, kelompok, satuan, letak, atau status langsung di lembar Barang.'],
+    ['2. Barang baru: tambah baris di bawah dan kosongkan kolom ID.'],
+    ['3. Status: Dipakai atau Nonaktif. Barang yang masih punya stok tidak bisa dinonaktifkan.'],
+    ['4. Kolom Baik/Rusak berisi jumlah yang ADA DI GUDANG (barang yang sedang dipinjam tidak dihitung).'],
+    ['   Kosongkan bila tidak ingin mengubah jumlah. Jumlah masuk sebagai audit dan baru berlaku setelah disetujui admin.'],
+    ['5. Jangan mengubah kolom ID dan judul kolom. Kolom No dan Sedang dipinjam hanya keterangan.'],
+    ['6. Simpan, lalu buka aplikasi: Audit > Impor Excel.']]);
+  p['!cols'] = [{ wch: 100 }];
+  XLSX.utils.book_append_sheet(w, h, 'Barang'); XLSX.utils.book_append_sheet(w, p, 'Petunjuk');
+  XLSX.writeFile(w, `Gudang PMB - daftar barang ${hariIni()}.xlsx`);
+}
+/* Membaca Excel menjadi rencana perubahan. Belum ada yang disimpan di sini. */
+function rencanaImpor(rows) {
+  const nor = v => String(v ?? '').toLowerCase().replace(/[^a-z]/g, ''), teks = v => String(v ?? '').trim();
+  const iH = rows.slice(0, 15).findIndex(r => r.some(c => /^(namabarang|nama)$/.test(nor(c))));
+  if (iH < 0) throw new Error('Kolom "Nama barang" tidak ditemukan. Pakai berkas dari tombol Ekspor Excel.');
+  const peta = { id: /^id/, nama: /^(namabarang|nama)$/, kelompok: /^kelompok$/, satuan: /^satuan$/, letak: /^letak/, status: /^status$/, 'PMB|baik': /^(baik|jumlah)pmb$/, 'PMB|rusak': /^rusakpmb$/, 'Wakaf|baik': /^(baik|jumlah)wakaf$/, 'Wakaf|rusak': /^rusakwakaf$/ }, k = {};
+  rows[iH].forEach((c, i) => { for (const [n, re] of Object.entries(peta)) if (k[n] === undefined && re.test(nor(c))) k[n] = i; });
+  const B = daftarBarang(), byId = Object.fromEntries(B.map(b => [b.id, b])), byNama = Object.fromEntries(B.map(b => [b.nama.toLowerCase(), b]));
+  const ubah = [], baru = [], hit = { PMB: {}, Wakaf: {} }, galatnya = [], lihat = new Set(), nonaktif = new Set();
+  rows.slice(iH + 1).forEach((r, j) => {
+    const brs = iH + j + 2, nama = teks(r[k.nama]).replace(/\s+/g, ' '); if (!nama) return;
+    if (nama.length > 80) return galatnya.push(`Baris ${brs}: nama terlalu panjang.`);
+    if (lihat.has(nama.toLowerCase())) return galatnya.push(`Baris ${brs}: ${nama} tertulis dua kali.`); lihat.add(nama.toLowerCase());
+    const lama = (k.id !== undefined && byId[teks(r[k.id])]) || byNama[nama.toLowerCase()];
+    const ambil = (n, asal) => k[n] === undefined || (n !== 'letak' && !teks(r[k[n]])) ? asal : teks(r[k[n]]).slice(0, n === 'letak' ? 100 : 40);
+    const st = k.status === undefined || !teks(r[k.status]) ? (lama ? lama.aktif : true) : !/non|tidak|hapus/i.test(teks(r[k.status]));
+    const p = { id: lama && lama.id, nama, kelompok: ambil('kelompok', lama ? lama.kelompok : 'Lain-lain'), satuan: ambil('satuan', lama ? lama.satuan : 'buah'), letak: ambil('letak', lama ? lama.letak || '' : ''), aktif: st ? 'ya' : 'tidak' };
+    if (!st) nonaktif.add(nama.toLowerCase());
+    if (!lama) baru.push(p);
+    else { const beda = [['nama', 'nama'], ['kelompok', 'kelompok'], ['satuan', 'satuan'], ['letak', 'letak']].filter(([a]) => (lama[a] || '') !== p[a]).map(([a]) => `${a}: ${lama[a] || '-'} → ${p[a] || '-'}`); if (lama.aktif !== st) beda.push(st ? 'dipakai lagi' : 'dinonaktifkan'); if (beda.length) ubah.push({ p, lama, beda }); }
+    for (const g of GUD) for (const x of ['baik', 'rusak']) {
+      const c = k[g + '|' + x], v = c === undefined ? '' : teks(r[c]); if (v === '') continue;
+      if (!/^\d{1,5}$/.test(v)) { galatnya.push(`Baris ${brs}: ${x} ${g} untuk ${nama} harus angka bulat.`); continue; }
+      (hit[g][nama.toLowerCase()] || (hit[g][nama.toLowerCase()] = {}))[x] = +v;
+    }
+  });
+  if (galatnya.length) throw new Error(galatnya.slice(0, 6).join(' ') + (galatnya.length > 6 ? ` dan ${galatnya.length - 6} lagi.` : ''));
+  const audit = GUD.map(g => {
+    if (!Object.keys(hit[g]).length) return null;
+    const aktif = [...B.filter(b => b.aktif || ubah.some(u => u.lama.id === b.id && u.p.aktif === 'ya')).map(b => { const u = ubah.find(x => x.lama.id === b.id); return { nama: u ? u.p.nama : b.nama, s: b.stok[g] }; }), ...baru.filter(p => p.aktif === 'ya').map(p => ({ nama: p.nama, s: { baik: 0, rusak: 0 } }))].filter(x => !nonaktif.has(x.nama.toLowerCase()));
+    const isi = aktif.map(x => { const h = hit[g][x.nama.toLowerCase()] || {}; return { nama: x.nama, sb: x.s.baik, sr: x.s.rusak, baik: h.baik ?? x.s.baik, rusak: h.rusak ?? x.s.rusak }; });
+    return { g, isi, beda: isi.filter(x => x.baik !== x.sb || x.rusak !== x.sr) };
+  }).filter(a => a && a.beda.length);
+  return { baru, ubah, audit };
+}
+let IMPOR = null;
+function imporBarang() {
+  const f = document.createElement('input'); f.type = 'file'; f.accept = '.xlsx,.xls,.csv';
+  f.onchange = () => bacaImpor(f.files[0]);
+  f.click();
+}
+async function bacaImpor(file) {
+    if (!file) return;
+    try {
+      if (file.size > 5e6) throw new Error('Berkas terlalu besar (maksimal 5 MB).');
+      await muatXlsx(); const wb = XLSX.read(await file.arrayBuffer()), sh = wb.Sheets.Barang || wb.Sheets[wb.SheetNames[0]];
+      const R = rencanaImpor(XLSX.utils.sheet_to_json(sh, { header: 1, defval: '', raw: false })); IMPOR = R;
+      const tunggu = KINI === 'audit' ? DATA.audit[1].filter(o => o.status === 'Menunggu').map(o => o.gudang) : [];
+      const daftar = (judulnya, L) => L.length ? `<h3 style="margin:14px 0 6px">${judulnya}</h3><div class="list">${L.slice(0, 40).join('')}${L.length > 40 ? `<small>dan ${L.length - 40} lagi</small>` : ''}</div>` : '';
+      if (!R.baru.length && !R.ubah.length && !R.audit.length) { IMPOR = null; return toast('Tidak ada perubahan dibanding data sekarang.'); }
+      dialog(`<h2>Periksa sebelum diterapkan</h2><p class="s">${E(file.name)}</p>
+        ${daftar(`Barang baru (${R.baru.length})`, R.baru.map(p => `<div class="line"><span>${E(p.nama)}<br><small>${E(p.kelompok)}, ${E(p.satuan)}</small></span></div>`))}
+        ${daftar(`Barang diubah (${R.ubah.length})`, R.ubah.map(u => `<div class="line"><span>${E(u.lama.nama)}<br><small>${E(u.beda.join('; '))}</small></span></div>`))}
+        ${R.audit.map(a => daftar(`Jumlah Gudang ${a.g}: ${a.beda.length} barang berubah`, a.beda.map(x => `<div class="line"><span>${E(x.nama)}</span><span>baik ${x.sb} → <b>${x.baik}</b>, rusak ${x.sr} → <b>${x.rusak}</b></span></div>`)) + (tunggu.includes(a.g) ? `<div class="box r">Audit Gudang ${E(a.g)} sebelumnya masih menunggu. Putuskan dulu, lalu impor lagi.</div>` : '')).join('')}
+        ${R.audit.length ? '<div class="box" style="margin-top:12px">Jumlah barang masuk sebagai <b>audit</b> dan baru mengubah stok setelah Anda setujui di halaman Audit.</div>' : ''}
+        <div class="bye"><button class="btn alt" data-klik="tutup">Batal</button><button class="btn" data-klik="terapkanImpor" ${R.audit.some(a => tunggu.includes(a.g)) ? 'disabled' : ''}>Terapkan</button></div>`);
+    } catch (x) { galat(x); }
+}
+async function terapkanImpor(btn) {
+  const R = IMPOR; if (!R || btn.disabled) return; btn.disabled = true; btn.textContent = 'Menyimpan…'; let n = 0; const total = R.baru.length + R.ubah.length + R.audit.length;
+  try {
+    for (const p of [...R.ubah.map(u => u.p), ...R.baru]) { await panggil('barang.simpan', p, { tulis: 1, op: nomorOp('impor:' + (p.id || p.nama), p) }); n++; }
+    const B = (await panggil('barang.list', {})).data, id = Object.fromEntries(B.map(b => [b.nama.toLowerCase(), b.id]));
+    for (const a of R.audit) {
+      const p = { gudang: a.g, isi: a.isi.map(x => ({ barang_id: id[x.nama.toLowerCase()], baik: x.baik, rusak: x.rusak })) };
+      if (p.isi.some(x => !x.barang_id)) throw new Error('Daftar barang berubah. Muat ulang lalu impor lagi.');
+      await panggil('opname.simpan', p, { tulis: 1, op: nomorOp('imporAudit:' + a.g, p) }); n++;
+    }
+    IMPOR = null; tutup(); toast(R.audit.length ? 'Impor selesai. Periksa dan setujui audit di bawah.' : 'Impor selesai.'); buka(KINI);
+  } catch (x) { btn.disabled = false; btn.textContent = 'Coba lagi'; galat(new Error(x.message + (n ? ` (${n} dari ${total} langkah sudah tersimpan; menekan Coba lagi tidak membuat data dobel.)` : ''))); }
+}
+function cetakLembar(gs) {
+  const B = daftarBarang().filter(b => b.aktif), kel = [...new Set(B.map(b => b.kelompok))], w = open('', '_blank');
+  if (!w) throw new Error('Jendela cetak diblokir. Izinkan pop-up untuk situs ini, lalu coba lagi.');
+  let no = 0;
+  const halaman = g => `<section class="hal"><h1>LEMBAR AUDIT BARANG GUDANG ${E(g.toUpperCase())}</h1><p class="sub">Bagian Pembangunan, Pondok Modern Darussalam Gontor Kampus 3</p>
+    <div class="id"><div>Hari, tanggal<span></span></div><div>Jam mulai - selesai<span></span></div><div>Dihitung oleh<span></span></div><div>Saksi<span></span></div></div>
+    <table><colgroup><col style="width:9mm"><col><col style="width:17mm"><col style="width:16mm"><col style="width:16mm"><col style="width:16mm"><col style="width:42mm"></colgroup>
+    <thead><tr><th>No</th><th>Nama barang</th><th>Satuan</th><th>Baik</th><th>Rusak</th><th>Jumlah</th><th>Keterangan</th></tr></thead><tbody>
+    ${(no = 0, kel.map(k => `<tr class="kel"><td colspan="7">${E(k)}</td></tr>` + B.filter(b => b.kelompok === k).map(b => `<tr><td class="c">${++no}</td><td>${E(b.nama)}</td><td class="c">${E(b.satuan)}</td><td></td><td></td><td></td><td></td></tr>`).join('')).join(''))}
+    <tr class="kel"><td colspan="7">Barang lain yang ditemukan (belum ada di daftar)</td></tr>${'<tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>'.repeat(3)}</tbody></table>
+    <p class="pet">Petunjuk: hitung hanya barang yang ada di gudang; barang yang sedang dipinjam tidak dihitung. Jumlah = Baik + Rusak. Tulis 0 bila tidak ada, jangan dikosongkan. Barang rusak dijelaskan di kolom Keterangan.</p>
+    <div class="ttd"><div>Penghitung<span>(..............................)</span></div><div>Saksi<span>(..............................)</span></div><div>Mengetahui,<br>Kepala Bagian Pembangunan<span>(..............................)</span></div></div></section>`;
+  w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Lembar Audit Gudang ${E(gs.join(' dan '))} ${hariIni()}</title><style>
+    @page{size:215mm 330mm;margin:10mm 13mm 12mm;@bottom-right{content:"Halaman " counter(page) " dari " counter(pages);font:9pt 'Palatino Linotype','Book Antiqua',Palatino,serif}}
+    *{box-sizing:border-box}body{margin:0;font-family:'Palatino Linotype','Book Antiqua',Palatino,serif;font-size:11pt;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .bantu{position:sticky;top:0;background:#fff8d6;border-bottom:1px solid #c9b45a;padding:10px 14px;font:14px system-ui,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.bantu button{font:inherit;font-weight:700;padding:8px 16px;border-radius:8px;border:0;background:#1f7a55;color:#fff}
+    .hal{width:189mm;margin:0 auto;padding:6mm 0;break-after:page}.hal:last-child{break-after:auto}
+    h1{font-size:15pt;text-align:center;margin:0;letter-spacing:.5px}.sub{text-align:center;margin:2px 0 9px;padding-bottom:7px;border-bottom:2px solid #000}
+    .id{display:grid;grid-template-columns:1fr 1fr;gap:5px 24px;margin-bottom:9px}.id div{display:flex;gap:6px;align-items:flex-end}.id span{flex:1;border-bottom:1px dotted #000;height:15px}
+    table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #000;padding:1px 5px;height:6.2mm;vertical-align:middle;overflow:hidden}th{background:#e6e6e6;height:7mm}thead{display:table-header-group}tr{break-inside:avoid}.c{text-align:center}
+    .kel td{background:#f1f1f1;font-weight:bold;height:5mm;font-size:10pt}.pet{font-size:9pt;margin:5px 0 0}
+    .ttd{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-top:3mm;break-inside:avoid;gap:10px;font-size:10.5pt}.ttd div{display:flex;flex-direction:column;justify-content:space-between}.ttd span{display:block;margin-top:10mm}
+    @media print{.bantu{display:none}.hal{width:auto;padding:0}}
+  </style></head><body><div class="bantu"><span>Kertas <b>F4 / Folio (215 x 330 mm)</b>, tegak. Untuk PDF pilih <b>Simpan sebagai PDF</b>.</span><button onclick="print()">Cetak / Simpan PDF</button></div>${gs.map(halaman).join('')}</body></html>`);
+  w.document.close(); w.focus(); setTimeout(() => { try { w.print(); } catch (e) { } }, 500);
+}
+let KST = null;
+async function cekKunci() { try { KST = (await panggilGas('kunci.status', {})).data; } catch (x) { KST = { galat: x.message }; } const e = $('#k-status'); if (e && KINI === 'atur') e.innerHTML = isiKunci(); }
+const isiKunci = () => !KST ? '<small>Memeriksa…</small>' : KST.galat ? `<small>Tidak bisa memeriksa: ${E(KST.galat)}</small>` : baris([['Token Fonnte (WA)', KST.fonnte ? 'Sudah diisi' : 'Belum diisi'], ['Kunci Gemini (baca surat)', KST.gemini ? 'Sudah diisi' : 'Belum diisi'], ['Cadangan terakhir', KST.cadangan ? waktu(KST.cadangan) : 'Belum ada']]);
+
 const KLIK = {
   tutup: () => tutup(), masuk: () => formMasuk(), keluar: () => keluar(),
   sandi() {
@@ -289,7 +414,7 @@ const KLIK = {
   },
   balik(d) { form('Batalkan transaksi ini?', [['alasan', 'Alasan', '']], (v, op) => panggil('stok.balik', { trx: d.t, ...v }, { tulis: 1, op }), 'Ya, batalkan'); },
   barangForm(d) {
-    const b = d.id ? DATA.barang[0].find(x => x.id === d.id) : { satuan: 'buah' };
+    const b = d.id ? daftarBarang().find(x => x.id === d.id) : { satuan: 'buah' };
     form(b.id ? 'Ubah barang' : 'Tambah jenis barang', [['nama', 'Nama barang', b.nama], ['kelompok', 'Kelompok', b.kelompok], ['satuan', 'Satuan', b.satuan], ['letak', 'Letak di gudang (boleh kosong)', b.letak, 'opsi'], ...(b.id ? [['aktif', 'Status', b.aktif ? 'ya' : 'tidak', [['ya', 'Dipakai'], ['tidak', 'Nonaktif']]]] : [])], (v, op) => panggil('barang.simpan', { ...v, id: b.id }, { tulis: 1, op }));
   },
   fotoBarang(d) {
@@ -310,7 +435,7 @@ const KLIK = {
   async excel(d, btn) {
     btn.disabled = true; const L = LAP;
     try {
-      if (!window.XLSX) await new Promise((r, x) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; s.onload = r; s.onerror = () => x(new Error('Gagal memuat pembuat Excel. Periksa jaringan.')); document.head.append(s); });
+      await muatXlsx();
       const w = XLSX.utils.book_new(), h = XLSX.utils.aoa_to_sheet([L.d.kolom, ...L.d.baris]); h['!cols'] = L.d.kolom.map((k, i) => ({ wch: Math.min(40, Math.max(k.length, ...L.d.baris.slice(0, 200).map(r => String(r[i] ?? '').length)) + 2) }));
       XLSX.utils.book_append_sheet(w, h, L.jenis); XLSX.writeFile(w, `Gudang PMB - ${L.jenis} ${hariIni()}.xlsx`);
     } catch (x) { galat(x); } btn.disabled = false;
@@ -319,6 +444,12 @@ const KLIK = {
     const a = d.id && DATA.akun[0].find(x => x.id === d.id);
     form(a ? 'Ubah akun ' + a.username : 'Tambah akun', [...(a ? [] : [['username', 'Username (huruf kecil, tanpa spasi)', '']]), ['nama', 'Nama', a && a.nama], ['peran', 'Peran', a ? a.peran : 'staf', [['staf', 'Staf'], ['superadmin', 'Admin']]], ['status', 'Status', a ? a.status : 'Aktif', [['Aktif', 'Aktif'], ['Nonaktif', 'Nonaktif']]], ['password', a ? 'Password baru (kosong = tetap)' : 'Password (minimal 8)', '', a ? 'sandiopsi' : 'sandi']], v => panggilGas('akun.simpan', { ...v, username: a ? a.username : v.username, baru: !a }));
   },
+  async ekspor(d, btn) { btn.disabled = true; try { await eksporBarang(); } catch (x) { galat(x); } btn.disabled = false; },
+  impor: () => imporBarang(),
+  terapkanImpor: (d, btn) => terapkanImpor(btn),
+  lembar() { form('Lembar audit tulis tangan', [['g', 'Gudang', 'semua', [['semua', 'Gudang PMB dan Wakaf'], ...GUD.map(g => [g, 'Gudang ' + g])]]], v => { cetakLembar(v.g === 'semua' ? GUD : [v.g]); return Promise.resolve({ message: 'Lembar dibuka di jendela baru.' }); }, 'Buka lembar'); },
+  kunciForm() { form('Token Fonnte dan kunci AI', [['fonnte', 'Token Fonnte (kosong = tidak diubah)', '', 'sandiopsi'], ['gemini', 'Kunci Gemini (kosong = tidak diubah)', '', 'sandiopsi']], async v => { const r = await panggilGas('kunci.simpan', v); KST = r.data; const e = $('#k-status'); if (e) e.innerHTML = isiKunci(); return r; }); },
+  waUji() { form('Kirim WA uji', [['nomor', 'Nomor WA tujuan', '', 'tel']], v => panggilGas('wa.uji', v), 'Kirim'); },
   aturForm() { const a = DATA.atur[0]; form('Pengaturan WA', [['wa_aktif', 'Kirim WA', a.wa_aktif, [['ya', 'Aktif'], ['tidak', 'Dimatikan']]], ['wa_jam', 'Jam pengingat (0 sampai 20)', a.wa_jam, 'angka'], ['wa_penutup', 'Penutup pesan', a.wa_penutup, 'opsi']], (v, op) => panggil('atur.simpan', v, { tulis: 1, op })); },
   async waUlang(d, btn) { const r = await simpan(btn, 'wa.ulang', async () => ({ id: d.id })); if (r) { toast(r.message); buka(KINI); } }
 };
