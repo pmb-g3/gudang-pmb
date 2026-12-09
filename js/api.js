@@ -40,11 +40,11 @@ async function panggil(aksi, p, o) {
   } finally { NET.aktif--; netTampil(); }
 }
 /* Aksi yang butuh kunci rahasia (kelola akun) lewat Apps Script. text/plain = tanpa CORS preflight. */
-async function panggilGas(aksi, p) {
+async function panggilGas(aksi, p, ms) {
   if (!GAS_URL) throw new Error('Apps Script belum dipasang.');
   const s = (await sb.auth.getSession()).data.session;
-  const c = new AbortController(), t = setTimeout(() => c.abort(), 60000); let r;
-  try { r = await (await fetch(GAS_URL, { signal: c.signal, method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ aksi, p, token: s && s.access_token }) })).json(); } catch (e) { throw new Error('Koneksi ke Apps Script gagal.'); } finally { clearTimeout(t); }
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms || 60000); let r;
+  try { r = await (await fetch(GAS_URL, { signal: c.signal, method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ aksi, p, token: s && s.access_token }) })).json(); } catch (e) { throw new Error(c.signal.aborted ? 'Server terlalu lama menjawab. Coba lagi.' : 'Koneksi ke Apps Script gagal.'); } finally { clearTimeout(t); }
   if (!r.success) throw Object.assign(new Error(r.message), { code: r.code });
   return r;
 }

@@ -61,7 +61,7 @@ const HAL = {
       let isi;
       if (D.step === 0) {
         const f = FOTO.surat, a = D.ai;
-        isi = `<div style="margin-bottom:14px">${seg('jenis', [['panitia', 'Panitia, pakai surat'], ['pmb', 'Pembangunan']], D.jenis)}</div><div class="two">${pm ? '' : `<section class="glass pan"><div class="row"><h2 class="x">Surat permohonan</h2>${f ? `<button class="btn sm" data-klik="ai">${ic('ai')} Baca dengan AI</button>` : ''}</div>${f ? `<div class="surat" id="surat"><img src="${f.url}" alt="Foto surat"></div><button class="btn sm alt" data-klik="ambilFoto" data-dir="surat">${ic('cam')} Ganti foto</button>` : `<button class="kosongfoto" data-klik="ambilFoto" data-dir="surat">${ic('cam')}<b>Foto surat panitia</b><small>Ambil dengan kamera atau pilih dari galeri</small></button>`}
+        isi = `<div style="margin-bottom:14px">${seg('jenis', [['panitia', 'Panitia, pakai surat'], ['pmb', 'Pembangunan']], D.jenis)}</div><div class="two">${pm ? '' : `<section class="glass pan"><div class="row"><h2 class="x">Surat permohonan</h2>${f ? `<button class="btn sm" data-klik="ai">${ic('ai')} Baca dengan AI</button>` : ''}</div>${f ? `<div class="surat" id="surat"><img src="${f.url}" alt="Foto surat"></div><div class="aimodel"><label for="ai-model">Model AI</label><select id="ai-model">${opsiModel()}</select></div><button class="btn sm alt" data-klik="ambilFoto" data-dir="surat">${ic('cam')} Ganti foto</button>` : `<button class="kosongfoto" data-klik="ambilFoto" data-dir="surat">${ic('cam')}<b>Foto surat panitia</b><small>Ambil dengan kamera atau pilih dari galeri</small></button>`}
           ${a ? `<div class="box" style="margin-top:12px"><b>Mohon diperiksa sebelum disimpan.</b><br>${a.barang.map(x => `${E(x.teks)}: ${x.jumlah || '?'} ${x.plong ? `&rarr; dihitung per plong ${x.plong}${x.plong === 'panggung' ? ' <b>(pilih rangkanya di langkah 2)</b>' : ''}` : x.cocok ? `&rarr; ${E(x.cocok)}${x.yakin ? '' : ' <b>(kurang yakin)</b>'}${x.kurang ? ` <b>(${E(x.kurang)})</b>` : ''}` : '<b>(tidak ada di daftar, pilih sendiri)</b>'}`).join('<br>') || 'Daftar barang tidak terbaca.'}</div>` : ''}</section>`}
           <section class="glass pan"><div class="row"><h2>${pm ? 'Siapa dan untuk apa' : 'Data peminjam'}</h2></div><div class="form">${pm ? `<label class="f wide">Staf yang membawa<select id="f-pj" data-f="pj"><option value="">Pilih staf</option>${H.staf.map(s => `<option${D.pj === s.nama ? ' selected' : ''}>${E(s.nama)}</option>`).join('')}</select></label>${fl('acara', 'Pekerjaan', '', 'wide')}` : `${fl('nama', 'Bagian atau panitia', '', 'wide')}<div class="box r wide" id="w-utang" hidden></div>${fl('acara', 'Acara', '', 'wide')}${fl('pj', 'Penanggung jawab')}`}${fl('wa', pm ? 'Nomor WA (untuk pengingat, boleh kosong)' : 'Nomor WA', 'tel', pm ? 'wide' : '')}${fl('mulai', 'Dipakai mulai', 'date')}${fl('kembali', 'Harus kembali', 'date')}<div class="wide list" id="w-mepet" hidden><div class="box">SOP: pengajuan paling lambat sehari sebelumnya. Tulis alasan untuk melanjutkan.</div>${fl('alasan', 'Alasan mendadak')}</div></div><div class="bye"><button class="btn" data-klik="langkah" data-v="1">Lanjut pilih barang</button></div></section></div>`;
       } else if (D.step === 1) {
@@ -186,6 +186,7 @@ function aturRet(k, n, dari) {
   q[z] = Math.max(0, n); const w = $('#w-ket'); if (w) w.hidden = !Object.values(RET.c).some(a => a[1] + a[2] > 0);
 }
 function ketik(t) {
+  if (t.id === 'ai-model') { try { localStorage.setItem('gpmb-ai-surat', t.value); } catch (e) { } return; }
   const d = t.dataset, n = () => Math.floor(Number(t.value.replace(/\D/g, '')) || 0);
   if (d.f && D) { D[d.f] = t.value; if (d.f === 'pj' && D.jenis === 'pmb') { const s = DATA.pinjam[1].staf.find(x => x.nama === t.value); if (s && s.wa && !D.wa) { D.wa = s.wa; const w = $('#f-wa'); if (w) w.value = s.wa; } } peringatan(); }
   if (d.num === 'cart') aturCart(d.k, n(), t);
@@ -317,8 +318,17 @@ function cetakLembar(gs) {
   w.document.close(); w.focus(); setTimeout(() => { try { w.print(); } catch (e) { } }, 500);
 }
 let KST = null;
+/* Pilihan model AI baca surat. Daftar dari Apps Script (hanya yang kuncinya ada); sebelum datang, pakai daftar bawaan. */
+const MODEL_AWAL = [['gemini-3.5-flash', 'Gemini 3.5 Flash', 'Gemini', true], ['gemini-3.5-flash-lite', 'Gemini 3.5 Flash Lite (cepat)', 'Gemini', true], ['gemini-3.8-flash', 'Gemini 3.8 Flash (terbaru)', 'Gemini', true], ['ciora-vision-free', 'Ciora Vision', 'Ciora', true], ['ciora-ai-free', 'Ciora AI (teks saja)', 'Ciora', false]].map(([id, nama, grup, foto]) => ({ id, nama, grup, foto, gratis: true }));
+let AIM = null, AIM_minta = false;
+function modelAi() { let v = 'auto'; try { v = localStorage.getItem('gpmb-ai-surat') || 'auto'; } catch (e) { } return v === 'auto' || (AIM || MODEL_AWAL).some(m => m.id === v) ? v : 'auto'; }
+function opsiModel() {
+  if (!AIM && !AIM_minta) { AIM_minta = true; setTimeout(async () => { try { AIM = (await panggilGas('ai.model', {})).data || []; } catch (e) { AIM_minta = false; return; } const el = $('#ai-model'); if (el) el.innerHTML = opsiModel(); }); }
+  const L = AIM || MODEL_AWAL, v = modelAi(), op = m => `<option value="${E(m.id)}"${m.id === v ? ' selected' : ''}>${E(m.nama)} · ${m.gratis ? 'gratis' : '💲 berbayar'} · ${m.foto ? 'baca foto' : 'tidak baca foto'}</option>`;
+  return `<option value="auto"${v === 'auto' ? ' selected' : ''}>Otomatis (bawaan)</option>` + [...new Set(L.map(m => m.grup))].map(g => `<optgroup label="${E(g)}">${L.filter(m => m.grup === g).map(op).join('')}</optgroup>`).join('');
+}
 async function cekKunci() { try { KST = (await panggilGas('kunci.status', {})).data; } catch (x) { KST = { galat: x.message }; } const e = $('#k-status'); if (e && KINI === 'atur') e.innerHTML = isiKunci(); }
-const isiKunci = () => !KST ? '<small>Memeriksa…</small>' : KST.galat ? `<small>Tidak bisa memeriksa: ${E(KST.galat)}</small>` : baris([['Token Fonnte (WA)', KST.fonnte ? 'Sudah diisi' : 'Belum diisi'], ['Kunci Gemini (baca surat)', KST.gemini ? 'Sudah diisi' : 'Belum diisi'], ['Cadangan terakhir', KST.cadangan ? waktu(KST.cadangan) : 'Belum ada']]);
+const isiKunci = () => !KST ? '<small>Memeriksa…</small>' : KST.galat ? `<small>Tidak bisa memeriksa: ${E(KST.galat)}</small>` : baris([['Token Fonnte (WA)', KST.fonnte ? 'Sudah diisi' : 'Belum diisi'], ['Kunci Gemini (baca surat)', KST.gemini ? 'Sudah diisi' : 'Belum diisi'], ['Kunci Ciora (baca surat, cadangan)', KST.ciora ? 'Sudah diisi' : 'Belum diisi'], ['Cadangan terakhir', KST.cadangan ? waktu(KST.cadangan) : 'Belum ada']]);
 
 const KLIK = {
   tutup: () => tutup(), masuk: () => formMasuk(), keluar: () => keluar(),
@@ -366,9 +376,10 @@ const KLIK = {
     const f = FOTO.surat, saat = D; if (!f || btn.disabled) return; btn.disabled = true; $('#surat').classList.add('scan');
     try {
       const b64 = await new Promise((r, x) => { const R = new FileReader(); R.onload = () => r(R.result.split(',')[1]); R.onerror = x; R.readAsDataURL(f.blob); });
-      const r = await panggilGas('ai.surat', { gambar: b64 });
+      toast('AI sedang membaca surat. Bisa sampai 1-2 menit, jangan tutup halaman.');
+      const r = await panggilGas('ai.surat', { gambar: b64, model: modelAi() }, 300000);
       if (D !== saat || FOTO.surat !== f) return;
-      pakaiAi(r.data || {}); if (KINI === 'pinjam') gambar(); toast('Surat terbaca. Mohon diperiksa.');
+      const o = r.data || {}; pakaiAi(o); if (KINI === 'pinjam') gambar(); toast('Surat terbaca oleh ' + String(o._otak || 'AI').slice(0, 200) + '. Mohon diperiksa.');
     } catch (x) { if (x.code === 'AUTH') return galat(x); toast('AI gagal membaca: ' + x.message + ' Silakan isi sendiri.', true); if ($('#surat')) $('#surat').classList.remove('scan'); btn.disabled = false; }
   },
   async simpanPinjam(d, btn) {
@@ -448,7 +459,7 @@ const KLIK = {
   impor: () => imporBarang(),
   terapkanImpor: (d, btn) => terapkanImpor(btn),
   lembar() { form('Lembar audit tulis tangan', [['g', 'Gudang', 'semua', [['semua', 'Gudang PMB dan Wakaf'], ...GUD.map(g => [g, 'Gudang ' + g])]]], v => { cetakLembar(v.g === 'semua' ? GUD : [v.g]); return Promise.resolve({ message: 'Lembar dibuka di jendela baru.' }); }, 'Buka lembar'); },
-  kunciForm() { form('Token Fonnte dan kunci AI', [['fonnte', 'Token Fonnte (kosong = tidak diubah)', '', 'sandiopsi'], ['gemini', 'Kunci Gemini (kosong = tidak diubah)', '', 'sandiopsi']], async v => { const r = await panggilGas('kunci.simpan', v); KST = r.data; const e = $('#k-status'); if (e) e.innerHTML = isiKunci(); return r; }); },
+  kunciForm() { form('Token Fonnte dan kunci AI', [['fonnte', 'Token Fonnte (kosong = tidak diubah)', '', 'sandiopsi'], ['gemini', 'Kunci Gemini (kosong = tidak diubah)', '', 'sandiopsi'], ['ciora', 'Kunci Ciora (kosong = tidak diubah)', '', 'sandiopsi']], async v => { const r = await panggilGas('kunci.simpan', v); KST = r.data; AIM = null; AIM_minta = false; const e = $('#k-status'); if (e) e.innerHTML = isiKunci(); return r; }); },
   waUji() { form('Kirim WA uji', [['nomor', 'Nomor WA tujuan', '', 'tel']], v => panggilGas('wa.uji', v), 'Kirim'); },
   aturForm() { const a = DATA.atur[0]; form('Pengaturan WA', [['wa_aktif', 'Kirim WA', a.wa_aktif, [['ya', 'Aktif'], ['tidak', 'Dimatikan']]], ['wa_jam', 'Jam pengingat (0 sampai 20)', a.wa_jam, 'angka'], ['wa_penutup', 'Penutup pesan', a.wa_penutup, 'opsi']], (v, op) => panggil('atur.simpan', v, { tulis: 1, op })); },
   async waUlang(d, btn) { const r = await simpan(btn, 'wa.ulang', async () => ({ id: d.id })); if (r) { toast(r.message); buka(KINI); } }
