@@ -1,5 +1,5 @@
 /* Semua halaman & tombol. Dimuat SEBELUM app.js; isinya baru dijalankan setelah app.js siap. */
-const IKON = { home: 'M3 11 12 4l9 7v9H3zM9 20v-6h6v6', plus: 'M12 5v14M5 12h14', box: 'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8', cek: 'M9 4h6v3H9zM9 5H5v16h14V5h-4M8 14l3 3 5-6', log: 'M12 7v5l3 2M4 12a8 8 0 1 0 3-6.2M4 4v4h4', key: 'M8 8a4 4 0 1 0 .01 0M11 11l9-7M16 7l3 4', cam: 'M4 8h4l2-3h4l2 3h4v11H4zM12 10a3 3 0 1 0 .01 0', ai: 'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z', cart: 'M3 4h3l2 11h10l2-8H7M9 20h.01M17 20h.01', lain: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z', lap: 'M5 20V10M12 20V4M19 20v-7', orang: 'M12 4a4 4 0 1 0 .01 0M4 21c1-5 4-7 8-7s7 2 8 7', atur: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', kunci: 'M6 11h12v9H6zM9 11V7a3 3 0 0 1 6 0v4', pergi: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9' };
+const IKON = { hitung: 'M5 3h14v18H5zM8 7h8M8 11h2M12 11h2M16 11v6M8 15h2M12 15h2M8 18.5h6', home: 'M3 11 12 4l9 7v9H3zM9 20v-6h6v6', plus: 'M12 5v14M5 12h14', box: 'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8', cek: 'M9 4h6v3H9zM9 5H5v16h14V5h-4M8 14l3 3 5-6', log: 'M12 7v5l3 2M4 12a8 8 0 1 0 3-6.2M4 4v4h4', key: 'M8 8a4 4 0 1 0 .01 0M11 11l9-7M16 7l3 4', cam: 'M4 8h4l2-3h4l2 3h4v11H4zM12 10a3 3 0 1 0 .01 0', ai: 'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z', cart: 'M3 4h3l2 11h10l2-8H7M9 20h.01M17 20h.01', lain: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z', lap: 'M5 20V10M12 20V4M19 20v-7', orang: 'M12 4a4 4 0 1 0 .01 0M4 21c1-5 4-7 8-7s7 2 8 7', atur: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', kunci: 'M6 11h12v9H6zM9 11V7a3 3 0 0 1 6 0v4', pergi: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9' };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IKON[n]}"/></svg>`;
 const GBR = { Rigging: 'M4 12h28M4 24h28M4 12l7 12 7-12 7 12 7-12M4 12v12M32 12v12', Panggung: 'M3 14l15-7 15 7-15 7zM3 14v5l15 7 15-7v-5M7 21v9M18 26v7M29 21v9', 'Kaki panggung': 'M14 4h8M18 4v22M11 32h14M18 26l-7 6M18 26l7 6', Scaffolding: 'M7 33V5h22v28M7 12h22M7 5l22 28M29 5 7 33', Tangga: 'M9 33 15 3M27 33 21 3M14 10h8M13 18h10M11 26h14', Lampu: 'M18 33V15M11 33h14M11 4h14l3 11H8zM18 19h.01' };
 const pic = k => `<span class="pic"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="${GBR[k] || 'M4 12l14-7 14 7v13l-14 7-14-7zM4 12l14 7 14-7M18 19v13'}"/></svg></span>`;
@@ -7,7 +7,7 @@ const GUD = ['PMB', 'Wakaf'];
 /* Barang dihitung/diambil di gudang asalnya, atau di gudang lain bila ternyata ada stoknya di sana */
 const diGudang = (b, g) => b.gudang === g || b.stok[g].baik + b.stok[g].rusak > 0;
 const gudangnya = b => [b.gudang, ...GUD.filter(g => g !== b.gudang)];
-const MENU = [{ id: 'beranda', l: 'Beranda', ikon: 'home' }, { id: 'peminjam', l: 'Peminjam', ikon: 'orang' }, { id: 'barang', l: 'Barang', ikon: 'box' }, { id: 'audit', l: 'Audit', ikon: 'cek' }, { id: 'lain', l: 'Lainnya', ikon: 'lain' }];
+const MENU = [{ id: 'beranda', l: 'Beranda', ikon: 'home' }, { id: 'peminjam', l: 'Peminjam', ikon: 'orang' }, { id: 'hitung', l: 'Hitung', ikon: 'hitung' }, { id: 'barang', l: 'Barang', ikon: 'box' }, { id: 'audit', l: 'Audit', ikon: 'cek' }, { id: 'lain', l: 'Lainnya', ikon: 'lain' }];
 const judul = (t, p) => `<div class="hero mini"><h1>${t}</h1>${p ? `<p>${p}</p>` : ''}</div>`;
 const num = (a, k, n) => `<span class="num"><button type="button" data-klik="${a}" data-k="${k}" data-d="-1" aria-label="Kurangi">−</button><input data-num="${a}" data-k="${k}" data-d="0" inputmode="numeric" value="${n}" aria-label="Jumlah"><button type="button" data-klik="${a}" data-k="${k}" data-d="1" aria-label="Tambah">+</button></span>`;
 const seg = (aksi, list, kini) => `<div class="seg">${list.map(([v, l]) => `<button type="button" data-klik="${aksi}" data-v="${E(v)}" aria-pressed="${v === kini}">${E(l)}</button>`).join('')}</div>`;
@@ -45,8 +45,27 @@ function papan(P, tengah) {
 /* ---- draf peminjaman & hitungan audit ---- */
 const drafBaru = jenis => ({ jenis: jenis || 'panitia', step: 0, nama: '', acara: '', pj: '', wa: '', mulai: tambah(hariIni(), 1), kembali: tambah(hariIni(), 2), alasan: '', bantuan: '', suratTeks: '', cart: {}, perlu: {}, ai: null });
 let D = null, AUD = { g: 'PMB', c: {} }, RET = null, LAP = null;
-function resetDraf() { D = null; AUD = { g: 'PMB', c: {} }; RET = null; LAP = null; SARING = ''; try { localStorage.removeItem('gpmb-audit'); } catch (e) { } }
+function resetDraf() { D = null; AUD = { g: 'PMB', c: {} }; RET = null; LAP = null; SARING = ''; try { localStorage.removeItem('gpmb-audit'); localStorage.removeItem('gpmb-hitung-menu'); } catch (e) { } HGM = null; }
 const simpanAud = () => { try { localStorage.setItem('gpmb-audit', JSON.stringify(AUD)); } catch (e) { } };
+/* Alat hitung (hitung.js) <-> daftar barang: cocokkan nama, jumlah stok bebas, isi keranjang */
+const hgCocok = (B, k) => { const f = HitungAlat.ITEM.find(x => x[0] === k)[3]; return B.filter(b => f(b.nama.toLowerCase().replace(/\s+/g, ' '))); };
+const hgStok = B => k => { const L = hgCocok(B, k); return L.length ? L.reduce((a, b) => a + GUD.reduce((x, g) => x + Math.max(0, b.stok[g].bebas), 0), 0) : null; };
+function hgIsi(dr, perlu, B) {
+  const kurang = [];
+  for (const b of HitungAlat.ITEM.flatMap(x => hgCocok(B, x[0]))) for (const g of GUD) delete dr.cart[b.id + '|' + g];
+  dr.perlu = {};
+  for (const [k, label] of HitungAlat.ITEM) {
+    const n = perlu[k] || 0, L = hgCocok(B, k), nm = label.replace('Panggung Rigging ', ''); if (!n) continue;
+    if (!L.length) { kurang.push(`${label} belum ada di daftar barang`); continue; }
+    dr.perlu[nm] = { n, id: L.map(b => b.id) };
+    let sisa = n;
+    for (const b of L) for (const g of gudangnya(b)) { if (!sisa) break; const j = Math.min(sisa, Math.max(0, b.stok[g].bebas)); if (j) { dr.cart[b.id + '|' + g] = j; sisa -= j; } }
+    if (sisa && dr.mode !== 'ambil') { const k2 = L[0].id + '|' + L[0].gudang; dr.cart[k2] = (dr.cart[k2] || 0) + sisa; sisa = 0; }
+    if (sisa) kurang.push(`${nm} kurang ${sisa}`);
+  }
+  return kurang;
+}
+let HGM = null;   // keadaan menu Hitung (disimpan di gpmb-hitung-menu)
 const brgSemua = () => ((DATA[KINI] || [])[0] || []).filter(b => b.aktif);
 const totalCart = () => Object.values(D.cart).reduce((a, b) => a + b, 0);
 const kunciCart = k => { const i = k.lastIndexOf('|'); return [k.slice(0, i), k.slice(i + 1)]; };
@@ -100,6 +119,19 @@ const HAL = {
       } else isi = `<div class="two"><section class="glass pan"><div class="row"><h2>Barang</h2></div>${kotakPerlu()}${brs((k, n) => `<b>${n}</b>`) || '<p class="s">Belum ada barang. Boleh disimpan sebagai rencana, barang dipilih saat diambil.</p>'}</section><section class="glass pan"><div class="row"><h2>${E(pm ? 'Bagian Pembangunan' : D.nama)}</h2></div>${baris([[pm ? 'Pekerjaan' : 'Acara', D.acara], ['Penanggung jawab', D.pj], ['Nomor WA', D.wa], ['Dipakai', tgl(D.mulai)], ['Harus kembali', tgl(D.kembali)], ['Alasan mendadak', D.mulai <= hariIni() && !pm ? D.alasan : '']])}${pm || am || ub ? '' : `<label class="f" style="margin-top:12px">Bantuan yang diminta<select id="f-bantuan" data-f="bantuan">${['', 'Truk', 'Pemasangan', 'Truk dan pemasangan'].map(x => `<option value="${x}"${D.bantuan === x ? ' selected' : ''}>${x || 'Tidak ada'}</option>`).join('')}</select></label>`}${ub ? `<div class="bye"><button class="btn alt" data-klik="batalAmbil">Batal</button><button class="btn" data-klik="simpanPinjam" data-v="ubah">Simpan perubahan</button></div>` : `${lebih.length ? `<div class="box" style="margin-top:12px">${lebih.map(([k]) => E(peta[kunciCart(k)[0]].nama)).join(', ')} melebihi stok yang tersedia, jadi hanya bisa disimpan sebagai rencana. Barang diambil setelah stok ada.</div>` : ''}${ent.length && !lebih.length ? `<h3 style="margin:16px 0 8px">Foto barang saat diserahkan <small>(opsional)</small></h3>${kotakFoto('keluar', 'Foto barang')}` : ''}<div class="bye">${am ? '<button class="btn alt" data-klik="batalAmbil">Batal</button>' : '<button class="btn alt" data-klik="simpanPinjam" data-v="rencana">Simpan sebagai rencana</button>'}${ent.length && !lebih.length ? '<button class="btn" data-klik="simpanPinjam" data-v="serah">Serahkan sekarang</button>' : ''}</div>`}</section></div>`;
       const langkahnya = am ? [['Pilih barang', 1], ['Periksa', 2]] : ub ? [['Data', 0], ...(D.st === 'Disetujui' ? [] : [['Rencana barang', 1]]), ['Periksa', 2]] : [[pm ? 'Pekerjaan' : 'Surat', 0], ['Pilih barang', 1], ['Periksa', 2]];
       return judul(am ? 'Ambil barang' : ub ? 'Ubah peminjam' : 'Peminjam baru', am ? `${E(pm ? D.acara : D.nama)}. Pilih barang yang dibawa sekarang; sisanya boleh diambil lain waktu.` : ub ? `${E(pm ? D.acara : D.nama)}. Ubah data atau rencana barang, lalu simpan.${D.st === 'Keluar' ? ' Barang yang sudah dibawa tidak berubah.' : ''}` : 'Isi data peminjam. Barang boleh dipilih sekarang atau saat diambil.') + `<div class="steps">${langkahnya.map(([x, i]) => `<button data-klik="langkah" data-v="${i}" ${D.step === i ? 'aria-current="step"' : ''}>${x}</button>`).join('')}</div>` + isi;
+    }
+  },
+  hitung: {
+    baca: () => [['barang.list', {}]],
+    sibuk: () => true,   // jangan digambar ulang saat sedang menggambar
+    html: () => judul('Hitung kebutuhan', 'Gambar scaffolding dan panggung; jumlah barang langsung dibandingkan dengan stok gudang.') + `<div id="hitung-alat"></div>
+      <div class="hgbawah glass"><span data-hgsingkat></span><button class="btn sm" data-klik="hitungPinjam">${ic('plus')} Jadikan peminjaman</button></div>
+      <p style="text-align:center;margin-top:14px"><button class="btn alt sm" data-klik="hitungKosong">Kosongkan gambar</button></p>`,
+    pasang: B => {
+      if (HGM === null) { try { HGM = JSON.parse(localStorage.getItem('gpmb-hitung-menu')); } catch (e) { } }
+      const singkat = () => { const n = Object.values(HitungAlat.butuh(HGM || {})).reduce((a, b) => a + b, 0); const e = $('#isi [data-hgsingkat]'); if (e) e.textContent = n ? n + ' barang menurut gambar' : 'Belum ada yang dihitung'; };
+      HitungAlat.pasang($('#hitung-alat'), { keadaan: HGM, stok: hgStok(B.filter(b => b.aktif)), ubah: k => { HGM = k; try { localStorage.setItem('gpmb-hitung-menu', JSON.stringify(k)); } catch (e) { } singkat(); } });
+      singkat();
     }
   },
   barang: {
@@ -449,31 +481,27 @@ const KLIK = {
   },
   cetakPinjam() { try { cetakPinjam(RINCI); } catch (x) { toast(x.message, true); } },
   hitungGambar() {
-    const B = brgSemua(), saat = D, cocok = k => { const f = HitungAlat.ITEM.find(x => x[0] === k)[3]; return B.filter(b => f(b.nama.toLowerCase().replace(/\s+/g, ' '))); };
-    const stok = k => { const L = cocok(k); return L.length ? L.reduce((a, b) => a + GUD.reduce((x, g) => x + Math.max(0, b.stok[g].bebas), 0), 0) : null; };
+    const B = brgSemua(), saat = D, stok = hgStok(B);
     const dlg = document.createElement('dialog'); dlg.className = 'hgd';
-    dlg.innerHTML = `<div class="row" style="margin-bottom:12px"><h2 class="x">Hitung dengan gambar</h2><button class="btn alt sm" data-tutup>Tutup</button></div><div id="hg-alat"></div>`;
+    dlg.innerHTML = `<div class="row" style="margin-bottom:12px"><h2 class="x">Hitung dengan gambar</h2><button class="btn alt sm" data-tutup>Tutup</button></div><div id="hg-alat"></div><div class="hgkaki"><span data-hgsingkat></span><button class="btn" data-hg="terapkan">${saat.mode === 'ambil' ? 'Masukkan yang tersedia' : 'Masukkan ke keranjang'}</button></div>`;
     document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove()); dlg.querySelector('[data-tutup]').onclick = () => dlg.close();
-    const alat = HitungAlat.pasang(dlg.querySelector('#hg-alat'), { keadaan: saat.gambar !== undefined ? saat.gambar : saat.gambarAwal, stok, ubah: k => { saat.gambar = k; },
-      aksi: `<button class="go" data-hg="terapkan">${saat.mode === 'ambil' ? 'Masukkan yang tersedia ke keranjang' : 'Masukkan ke keranjang'}</button>` });
+    let alat = null;
+    alat = HitungAlat.pasang(dlg.querySelector('#hg-alat'), { keadaan: saat.gambar !== undefined ? saat.gambar : saat.gambarAwal, stok, ubah: k => { saat.gambar = k; singkat(); } });
+    function singkat() { if (!alat) return; const t = alat.butuh(), n = Object.values(t).reduce((a, b) => a + b, 0); dlg.querySelector('[data-hgsingkat]').textContent = n ? n + ' barang menurut gambar' : 'Belum ada yang dihitung'; }
+    singkat();
     dlg.querySelector('[data-hg="terapkan"]').onclick = () => {
       if (D !== saat) return dlg.close();
-      const perlu = alat.butuh(), kurang = [], semua = HitungAlat.ITEM.flatMap(x => cocok(x[0]));
-      for (const b of semua) for (const g of GUD) delete D.cart[b.id + '|' + g];
-      D.perlu = {};
-      for (const [k, label] of HitungAlat.ITEM) {
-        const n = perlu[k] || 0, L = cocok(k); if (!n) continue;
-        if (!L.length) { kurang.push(`${label} belum ada di daftar barang`); continue; }
-        D.perlu[label.replace('Panggung Rigging ', '')] = { n, id: L.map(b => b.id) };
-        let sisa = n;
-        for (const b of L) for (const g of gudangnya(b)) { if (!sisa) break; const j = Math.min(sisa, Math.max(0, b.stok[g].bebas)); if (j) { D.cart[b.id + '|' + g] = j; sisa -= j; } }
-        if (sisa && D.mode !== 'ambil') { const k2 = L[0].id + '|' + L[0].gudang; D.cart[k2] = (D.cart[k2] || 0) + sisa; sisa = 0; }
-        if (sisa) kurang.push(`${label.replace('Panggung Rigging ', '')} kurang ${sisa}`);
-      }
+      const kurang = hgIsi(D, alat.butuh(), B);
       dlg.close(); gambar();
       kurang.length ? toast('Masuk keranjang. Perhatikan: ' + kurang.join(', ') + '.', true) : toast('Masuk keranjang sesuai gambar. Periksa lagi jumlahnya.');
     };
     dlg.showModal();
+  },
+  hitungKosong() { if (!confirm('Kosongkan gambar hitungan?')) return; HGM = null; try { localStorage.removeItem('gpmb-hitung-menu'); } catch (e) { } gambar(); },
+  hitungPinjam() {
+    const B = brgSemua(); if (!HGM || !Object.keys(HitungAlat.butuh(HGM)).length) return toast('Gambar dulu scaffolding atau panggungnya.', true);
+    D = drafBaru(); D.gambar = HGM; const kurang = hgIsi(D, HitungAlat.butuh(HGM), B); hapusFoto('surat'); hapusFoto('keluar'); buka('pinjam');
+    toast('Barang dari hitungan sudah di keranjang. Isi data peminjamnya.' + (kurang.length ? ' Perhatikan: ' + kurang.join(', ') + '.' : ''), !!kurang.length);
   },
   hapusPlong() { D.perlu = {}; gambar(); toast('Hitungan dihapus. Isi keranjang tetap.'); },
   langkah(d) {

@@ -5,7 +5,7 @@
 // - Pustaka CDN (Bootstrap, ikon, font): pakai salinan tersimpan, diperbarui diam-diam.
 // - Permintaan ke Google Apps Script (data) TIDAK PERNAH disentuh / disimpan.
 // ============================================================
-const VERSI = 'gpmb-7';   // naikkan setiap memasang
+const VERSI = 'gpmb-8';   // naikkan setiap memasang
 const SHELL = ['./', './index.html', './css/style.css', './js/latar.js', './js/api.js', './js/hitung.js', './js/halaman.js', './js/app.js', './js/config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const CDN = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 

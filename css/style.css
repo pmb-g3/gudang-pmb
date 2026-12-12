@@ -86,7 +86,21 @@ dialog{border:1px solid var(--edge);border-radius:26px;background:var(--sky2);co
 .merah{color:var(--red)}
 .saring .seg{display:flex;flex-wrap:wrap;border-radius:18px}
 .kp>.x{flex:1}
-.f textarea{width:100%;border-radius:14px;border:1px solid var(--line);background:var(--in);padding:10px 14px;font-size:15px;font-weight:500;resize:vertical}
+.f textarea{width:100%;border-radius:14px;border:1px solid var(--line);background:var(--in);padding:10px 14px;font-size:16px;font-weight:500;resize:vertical}
 .box.biru{background:var(--bbg);color:var(--bink)}.surek .box{display:grid;gap:4px;align-content:start}.surek .line{padding:4px 0}
 dialog.hgd{width:min(1240px,calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 16px);border-radius:22px;border:1px solid var(--line);background:var(--sky2);color:var(--ink);padding:16px;--hgb:var(--card);--steel-ink:var(--mut)}
 dialog.hgd::backdrop{background:#0008}
+dialog.hgd{padding-bottom:0}
+dialog.hgd .hgkaki{position:sticky;bottom:0;margin:14px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--sky2);border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;z-index:3}
+dialog.hgd .hgkaki span{flex:1;font-size:14px;color:var(--mut)}
+@media(max-width:600px){dialog.hgd{width:100vw;max-height:100dvh;height:100dvh;border-radius:0;margin:0;border:0;padding:12px 12px 0}dialog.hgd .hgkaki{margin:14px -12px 0;padding-left:12px;padding-right:12px}}
+/* HP: kotak isian minimal 16px agar iPhone tidak membesarkan layar sendiri saat diketuk */
+input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:max(16px,1em)!important}
+/* Menu bawah 6 tombol di HP */
+@media(max-width:640px){.dock{padding:5px;left:8px;right:8px}.dock button{min-width:0;padding:5px 0 4px;min-height:56px;font-size:11.5px;letter-spacing:-.01em;gap:2px}.dock button span{white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}.dock .ind{top:5px;bottom:5px}}
+@media(max-width:340px){.dock button{font-size:10.5px}.dock button .ic{width:20px;height:20px}}
+@media(min-width:641px){.dock button{padding:0 14px}}
+/* Menu Hitung: bar aksi menempel di atas menu bawah */
+.hgbawah{position:sticky;bottom:calc(88px + env(safe-area-inset-bottom));z-index:5;display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:18px;margin-top:14px;background:var(--card)}
+.hgbawah span{flex:1;min-width:0;font-size:13.5px;line-height:1.3;color:var(--mut)}.hgbawah .btn{flex:none}
+#hitung-alat{--hgb:var(--card);--steel-ink:var(--mut)}

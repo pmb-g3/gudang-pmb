@@ -90,7 +90,7 @@ const sibuk = () => $('#dialog').open || (HAL[KINI] && HAL[KINI].sibuk && HAL[KI
 function gambar(baru) {
   const h = HAL[KINI]; if (!h || !DATA[KINI]) return;
   const ae = document.activeElement, dalam = ae && ae.closest('#isi'), k = dalam && ae.dataset.k, d = dalam && ae.dataset.d, id = dalam && ae.id, cr = $('#isi [data-cari]'), q = cr && cr.value;
-  $('#isi').classList.toggle('masuk', !!baru); $('#isi').innerHTML = h.html(...DATA[KINI]);
+  $('#isi').classList.toggle('masuk', !!baru); $('#isi').innerHTML = h.html(...DATA[KINI]); if (h.pasang) h.pasang(...DATA[KINI]);
   if (baru) { scrollTo(0, 0); hitungNaik(); setTimeout(() => $('#isi').classList.remove('masuk'), 1200); }
   else if (q && $('#isi [data-cari]')) { $('#isi [data-cari]').value = q; saring(q); }
   if (k) { const t = $$('#isi [data-k]').find(b => b.dataset.k === k && b.dataset.d === d); if (t) t.focus({ preventScroll: true }); } else if (id && document.getElementById(id)) document.getElementById(id).focus({ preventScroll: true });

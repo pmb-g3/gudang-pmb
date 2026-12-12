@@ -108,7 +108,7 @@ const HitungAlat = (() => {
 .hg h2{font-size:19px;margin:0}.hg .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.hg .grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:900px){.hg .grid{grid-template-columns:minmax(0,1fr)}}.hg .pan{background:var(--hgb,#fff);border:1px solid var(--line,#0b4a3926);border-radius:18px;padding:14px}
 .hg .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hg .x{flex:1}.hg .mut{color:var(--mut,#3d6459);font-size:14px}
-.hg .fig{position:relative;padding:0;overflow:hidden}.hg .iso{display:block;width:100%;height:min(56vh,480px);touch-action:none}.hg .iso line{stroke-linecap:round}
+.hg .fig{position:relative;padding:0;overflow:hidden}.hg .iso{display:block;width:100%;height:min(56vh,480px);touch-action:pan-y pinch-zoom}@media(pointer:coarse){.hg .iso{height:min(40vh,360px)}}.hg .iso line{stroke-linecap:round}
 .hg .iso .mf{stroke:var(--S)}.hg .iso .cr{stroke:var(--C)}.hg .iso .baru{stroke-dasharray:1;stroke-dashoffset:1;animation:hgg .7s ease-out forwards}.hg .iso text{fill:var(--mut,#3d6459);font-size:13px;font-weight:700}
 @keyframes hgg{to{stroke-dashoffset:0}}.hg .cap{position:absolute;left:12px;top:10px;right:12px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
 .hg .cap b{background:var(--hgb,#fff);border:1px solid var(--line,#0b4a3926);border-radius:999px;padding:3px 11px;font-size:13px}
@@ -118,7 +118,7 @@ const HitungAlat = (() => {
 .hg .big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.hg .big div{border-radius:14px;padding:10px;background:color-mix(in srgb,var(--go,#087a57) 9%,transparent)}
 .hg .big strong{display:block;font-size:36px;line-height:1;font-weight:800}.hg .bar{height:7px;border-radius:9px;background:var(--line,#0b4a3926);margin-top:6px;overflow:hidden}.hg .bar i{display:block;height:100%;background:var(--go,#087a57)}
 .hg .kurang{color:var(--red,#b3261e)!important}.hg .bar.kurang i{background:var(--red,#b3261e)}
-.hg .board{overflow-x:auto;border-radius:14px;background:var(--hgb,#fff);border:1px solid var(--line,#0b4a3926)}.hg .papan{display:block;touch-action:none;user-select:none}.hg .papan .st{cursor:move}.hg .papan .lbl{font-size:12px;font-weight:700;fill:var(--ink,#08382d)}.hg .papan .h{cursor:nwse-resize}
+.hg .board{overflow-x:auto;border-radius:14px;background:var(--hgb,#fff);border:1px solid var(--line,#0b4a3926)}.hg .papan{display:block;touch-action:pan-y pinch-zoom;user-select:none}.hg .papan .st{touch-action:none}.hg .papan .st{cursor:move}.hg .papan .lbl{font-size:12px;font-weight:700;fill:var(--ink,#08382d)}.hg .papan .h{cursor:nwse-resize}
 .hg .tool{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:10px}.hg .tool label{display:grid;gap:3px;font-size:13px;color:var(--mut,#3d6459)}.hg .tool input{width:90px}
 .hg .list{display:grid;gap:8px;margin:8px 0 14px}.hg table{width:100%;border-collapse:collapse;font-size:14px}.hg th,.hg td{padding:6px 5px;border-bottom:1px solid var(--line,#0b4a3926);text-align:right}.hg th:first-child,.hg td:first-child{text-align:left}
 .hg td.n{display:flex;gap:8px;align-items:center}.hg .sw{width:18px;height:6px;border-radius:3px;flex:none}.hg tr.nol td{opacity:.5}.hg tr.grp td{font-weight:800;border-bottom:0;padding-top:12px;opacity:1}.hg .note{font-size:13px;color:var(--mut,#3d6459);margin-top:8px}
@@ -142,7 +142,7 @@ const HitungAlat = (() => {
 <div class="grid"><div><div class="board"><svg class="papan" role="img" aria-label="Kanvas panggung"></svg></div><p class="note">Tarik di kanvas untuk menggambar panggung (1 kotak = 1 plong, 2,44 x 2,44 m). Ketuk untuk memilih, geser untuk memindah, tarik bulatan sudut untuk mengubah ukuran.</p></div>
 <div class="pan"><h2>Panggung yang digambar</h2><div class="list"></div></div></div></div>
 <div class="pan" style="margin-top:16px"><div class="row"><h2 class="x">Kebutuhan barang</h2>${o.aksi || ''}</div><p class="mut" data-ringkas style="margin-top:4px"></p>
-<table><thead><tr><th>Barang</th><th>Perlu</th><th>Stok</th><th>Sisa</th></tr></thead><tbody></tbody></table>
+<table><thead><tr><th>Barang</th><th>Perlu</th><th>Stok</th><th>Sisa</th></tr></thead><tbody></tbody></table><button data-a="semua" style="margin-top:10px;width:100%"></button>
 <p class="note">Panggung 40 cm: stok Bulat 1 dan Bulat 2 dijumlah, karena di denah keempatnya tertulis Bulat 1.</p></div>`;
     const iso = q('.iso'), papan = q('.papan');
     const simpan = () => { if (o.ubah) o.ubah(JSON.parse(JSON.stringify({ tab: K.tab, sc: { titik: K.sc.titik }, pg: { t: K.pg.t, st: K.pg.st } }))); };
@@ -210,7 +210,7 @@ const HitungAlat = (() => {
       q('[data-f="c"]').step = K.pg.t === 'a60' ? '0.5' : '1';
       const B = BATAS[K.pg.t]; q('[data-batas]').textContent = K.pg.t === 'a40' ? 'Panggung 40 cm paling besar 2 x 1 plong (sesuai rangka yang ada).' : K.pg.t === 'a60' ? 'Panggung 60 cm paling besar 4,5 x 2 plong (sesuai rangka yang ada); boleh setengah plong.' : `${JENIS[K.pg.t]}: ukuran bebas, selama rangka dan kaki cukup.`;
       gambarPapan();
-      q('.list').innerHTML = K.pg.st.length ? K.pg.st.map((s, i) => `<div class="it${K.pg.sel === s.id ? ' sel' : ''}" data-id="${s.id}"><div class="row"><b class="x">Panggung ${i + 1}</b><select data-s="jenis" aria-label="Jenis panggung ${i + 1}">${Object.entries(JENIS).map(([k, v]) => `<option value="${k}"${k === s.t ? ' selected' : ''}>${v}</option>`).join('')}</select><button data-s="hapus">Hapus</button></div>
+      q('.list').innerHTML = K.pg.st.length ? K.pg.st.map((s, i) => `<div class="it${K.pg.sel === s.id ? ' sel' : ''}" data-id="${s.id}"><div class="row"><b class="x">Panggung ${i + 1}</b><button data-s="hapus">Hapus</button></div><select data-s="jenis" aria-label="Jenis panggung ${i + 1}">${Object.entries(JENIS).map(([k, v]) => `<option value="${k}"${k === s.t ? ' selected' : ''}>${v}</option>`).join('')}</select>
         <div class="row"><div class="step"><span>Panjang</span><button data-s="c" data-d="-1" aria-label="Kurangi panjang">−</button><output>${ang(s.c)}</output><button data-s="c" data-d="1" aria-label="Tambah panjang">+</button></div><div class="step"><span>Lebar</span><button data-s="r" data-d="-1" aria-label="Kurangi lebar">−</button><output>${s.r}</output><button data-s="r" data-d="1" aria-label="Tambah lebar">+</button></div><span class="mut">${ang(s.c * 2.44)} × ${ang(s.r * 2.44)} m</span></div></div>`).join('') : '<p class="mut">Belum ada panggung. Tarik di kanvas atau isi ukuran lalu Tambah.</p>';
       tabel(); simpan();
     }
@@ -233,7 +233,7 @@ const HitungAlat = (() => {
       if (seret.m === 'move' && !seret.gerak) riwayat.pop();
       seret = null; ubahPg();
     };
-    papan.addEventListener('pointerup', lepas); papan.addEventListener('pointercancel', lepas);
+    papan.addEventListener('pointerup', lepas); papan.addEventListener('pointercancel', () => { if (seret && seret.m === 'draw') { seret = null; return gambarPapan(); } lepas(); });
     q('.list').onclick = e => {
       const it = e.target.closest('.it'); if (!it) return; const s = K.pg.st.find(s => s.id === +it.dataset.id), b = e.target.closest('button');
       if (b && b.dataset.s === 'hapus') { catat(); K.pg.st = K.pg.st.filter(x => x !== s); K.pg.sel = null; return ubahPg(); }
@@ -252,6 +252,7 @@ const HitungAlat = (() => {
       if (b.dataset.tab) keTab(b.dataset.tab);
       else if (b.dataset.j) { K.pg.t = b.dataset.j; ubahPg(); }
       else if (b.dataset.a === 'titik+') { K.sc.titik.push({ w: 1, h: 1 }); K.sc.pilih = K.sc.titik.length - 1; ubahSc(); }
+      else if (b.dataset.a === 'semua') { K.semua = !K.semua; tabel(); }
       else if (b.dataset.a === 'undo') undo();
       else if (b.dataset.a === 'tambah') { catat(); const s = { id: K.pg.n++, t: K.pg.t, x: .5, y: K.pg.st.reduce((a, s) => Math.max(a, s.y + s.r + 1), .5) }; batas(s, Number(q('[data-f="c"]').value) || 1, Number(q('[data-f="r"]').value) || 1); K.pg.st.push(s); K.pg.sel = s.id; ubahPg(); }
     });
@@ -260,7 +261,9 @@ const HitungAlat = (() => {
     function tabel() {
       const tot = butuh(K, true, true), kur = ITEM.filter(b => { const s = o.stok(b[0]); return (tot[b[0]] || 0) > (s || 0); });
       q('[data-ringkas]').innerHTML = !Object.keys(tot).length ? 'Belum ada yang dihitung.' : kur.length ? `<span class="kurang">Stok tidak cukup untuk ${kur.length} barang.</span>` : 'Semua barang cukup.';
-      q('tbody').innerHTML = BRG.map(b => { if (b.length === 1) return `<tr class="grp"><td colspan="4">${b[0]}</td></tr>`; const n = tot[b[0]] || 0, s = o.stok(b[0]), k = n > (s || 0);
+      const semua = K.semua || !Object.keys(tot).length, grp = []; let g0 = null; for (const b of BRG) { if (b.length === 1) { g0 = [b, []]; grp.push(g0); } else if (semua || tot[b[0]]) g0[1].push(b); }
+      q('[data-a="semua"]').textContent = semua && Object.keys(tot).length ? 'Sembunyikan barang yang tidak perlu' : 'Tampilkan semua barang dan stoknya'; q('[data-a="semua"]').hidden = !Object.keys(tot).length;
+      q('tbody').innerHTML = grp.filter(x => x[1].length).flatMap(([h, L]) => [h, ...L]).map(b => { if (b.length === 1) return `<tr class="grp"><td colspan="4">${b[0]}</td></tr>`; const n = tot[b[0]] || 0, s = o.stok(b[0]), k = n > (s || 0);
         return `<tr class="${n ? '' : 'nol'}"><td class="n"><span class="sw" style="background:var(--${b[2]})"></span>${b[1].replace('Panggung Rigging ', '')}</td><td class="${k ? 'kurang' : ''}"><b>${n}</b></td><td>${s === null ? 'belum ada' : s}</td><td class="${k ? 'kurang' : ''}">${s === null ? '' : k ? 'kurang ' + (n - s) : s - n}</td></tr>`; }).join('');
     }
     const roI = new ResizeObserver(() => gambarIso()); roI.observe(iso);
