@@ -88,3 +88,5 @@ dialog{border:1px solid var(--edge);border-radius:26px;background:var(--sky2);co
 .kp>.x{flex:1}
 .f textarea{width:100%;border-radius:14px;border:1px solid var(--line);background:var(--in);padding:10px 14px;font-size:15px;font-weight:500;resize:vertical}
 .box.biru{background:var(--bbg);color:var(--bink)}.surek .box{display:grid;gap:4px;align-content:start}.surek .line{padding:4px 0}
+dialog.hgd{width:min(1240px,calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 16px);border-radius:22px;border:1px solid var(--line);background:var(--sky2);color:var(--ink);padding:16px;--hgb:var(--card);--steel-ink:var(--mut)}
+dialog.hgd::backdrop{background:#0008}
